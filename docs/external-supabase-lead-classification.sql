@@ -1,4 +1,7 @@
--- Sacramento ElderCare Directory: automatic lead classification
+-- Sacramento ElderCare Directory: message-first lead classification v3
+-- Copy ALL contents into the same SQL Editor used for the previous setup.
+-- Run once, then reload Admin > Leads. Safe to run again.
+BEGIN;
 -- Run this entire file in the SQL Editor of the EXTERNAL Supabase project
 -- used by src/integrations/supabase/client.ts.
 -- It is additive: no leads, statuses, notes, or assignments are deleted or changed.
@@ -143,11 +146,20 @@ INSERT INTO public.lead_classification_keywords (keyword, category) VALUES
   ('backing of businesses', 'solicitation'),
   ('right person to talk', 'solicitation'),
   ('book a call', 'solicitation'),
-  ('decision maker', 'solicitation')
+  ('decision maker', 'solicitation'),
+  ('virtual team', 'solicitation'),
+  ('virtual teams', 'solicitation'),
+  ('customer acquisition', 'solicitation'),
+  ('generate customers', 'solicitation'),
+  ('outsourcing', 'solicitation'),
+  ('reply yes', 'solicitation'),
+  ('reply stop', 'solicitation'),
+  ('respond yes', 'solicitation'),
+  ('unsubscribe', 'solicitation')
 ON CONFLICT (keyword) DO NOTHING;
 
 COMMENT ON TABLE public.lead_classification_keywords IS
-  'Edit keyword and category rows to tune classification. Care language in the message is strongest; otherwise a solicitation in the message overrides care-related dropdown fields.';
+  'Message-first rules: explicit sales pitches beat care terms; conflicting care requests need review. Blank messages use family relationship, care type and budget as supporting evidence.';
 
 -- 3) One classifier used by inserts, permitted auto updates, and the backfill
 CREATE OR REPLACE FUNCTION public.classify_lead()
@@ -157,107 +169,95 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  normalized_context text;
-  normalized_message text;
-  care_message_matches text[];
-  care_context_matches text[];
-  solicitation_message_matches text[];
-  solicitation_context_matches text[];
+  msg text;
+  business_context text;
+  relationship_value text;
+  care_value text;
+  budget_value text;
+  care_matches text[];
+  sales_matches text[];
+  context_matches text[];
+  care_request boolean;
+  explicit_pitch boolean;
+  weak_outreach boolean;
+  low_budget boolean;
+  family_relationship boolean;
 BEGIN
-  -- A person's manual classification is locked against every automatic rule.
   IF NEW.classified_by = 'manual' THEN
     RETURN NEW;
   END IF;
-
   NEW.classified_by := 'auto';
+  msg := trim(regexp_replace(lower(coalesce(NEW.message, '')), '[^a-z0-9]+', ' ', 'g'));
+  relationship_value := lower(trim(coalesce(NEW.relationship, '')));
+  care_value := lower(trim(coalesce(NEW.care_type, '')));
+  budget_value := lower(trim(coalesce(NEW.budget_range, '')));
+  -- Do not scan URLs, city/community names or dropdowns for marketing words.
+  business_context := regexp_replace(lower(concat_ws(' ',
+    to_jsonb(NEW)->>'company_name', to_jsonb(NEW)->>'business_name'
+  )), '[^a-z0-9]+', ' ', 'g');
 
-  -- Keep the family's actual message separate from dropdowns and other form
-  -- fields. A marketer can select "Assisted Living"; that must not turn a
-  -- clear written solicitation into a family inquiry.
-  normalized_message := regexp_replace(lower(coalesce(NEW.message, '')), '[^a-z0-9]+', ' ', 'g');
-  normalized_context := regexp_replace(
-    lower(concat_ws(' ',
-      NEW.full_name,
-      NEW.email,
-      NEW.relationship,
-      NEW.care_type,
-      NEW.move_in_timeline,
-      NEW.budget_range,
-      NEW.inquiry_for_community,
-      NEW.inquiry_for_city,
-      NEW.source_page,
-      to_jsonb(NEW)->>'company_name',
-      to_jsonb(NEW)->>'business_name'
-    )),
-    '[^a-z0-9]+', ' ', 'g'
-  );
+  SELECT array_agg(keyword ORDER BY keyword) INTO care_matches
+  FROM public.lead_classification_keywords
+  WHERE category = 'care' AND strpos(' ' || msg || ' ',
+    ' ' || regexp_replace(lower(keyword), '[^a-z0-9]+', ' ', 'g') || ' ') > 0;
+  SELECT array_agg(keyword ORDER BY keyword) INTO sales_matches
+  FROM public.lead_classification_keywords
+  WHERE category = 'solicitation' AND strpos(' ' || msg || ' ',
+    ' ' || regexp_replace(lower(keyword), '[^a-z0-9]+', ' ', 'g') || ' ') > 0;
+  SELECT array_agg(keyword ORDER BY keyword) INTO context_matches
+  FROM public.lead_classification_keywords
+  WHERE category = 'solicitation' AND strpos(' ' || business_context || ' ',
+    ' ' || regexp_replace(lower(keyword), '[^a-z0-9]+', ' ', 'g') || ' ') > 0;
 
-  SELECT array_agg(k.keyword ORDER BY k.keyword)
-    INTO care_message_matches
-  FROM public.lead_classification_keywords AS k
-  WHERE k.category = 'care'
-    AND strpos(
-      ' ' || normalized_message || ' ',
-      ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
-    ) > 0;
+  -- A care word is not care intent. Require a personal care statement or
+  -- an actual question/request concerning care, pricing, tours or availability.
+  care_request :=
+    msg ~ '\m(my (mom|mother|dad|father|parent|parents|grandmother|grandfather|husband|wife)|our (mother|father|parent|parents)|i|we)\M.{0,100}\m(need|needs|looking|seeking|has|have|requires|require|help|find)\M'
+      AND coalesce(cardinality(care_matches), 0) > 0
+    OR msg ~ '\m(looking for|seeking|need|needs|interested in|information about|pricing for|cost of|cost for|availability for|tour of)\M.{0,65}\m(assisted living|memory care|senior care|care home|board and care|board care|rcfe|respite)\M'
+    OR msg ~ '\m(can|could|would|want|like|schedule|arrange|book)\M.{0,35}\mtour\M'
+    OR msg ~ '\m(do you have|is there|what is|what are|how much|any)\M.{0,60}\m(availability|available rooms|available beds|openings|cost per month|monthly cost|assisted living|memory care)\M';
 
-  SELECT array_agg(k.keyword ORDER BY k.keyword)
-    INTO solicitation_message_matches
-  FROM public.lead_classification_keywords AS k
-  WHERE k.category = 'solicitation'
-    AND strpos(
-      ' ' || normalized_message || ' ',
-      ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
-    ) > 0;
+  -- These are explicit commercial pitches, even if they mention senior care.
+  explicit_pitch := msg ~ '\m(we specialize in|we help businesses|our agency|our team can|grow your business|businesses like yours|business like yours|top of search results|putting businesses|new customers|more customers|customer acquisition|generate customers|virtual assistant|virtual team|virtual teams|outsourcing|backing of businesses|synergy|reply yes|reply stop|respond yes|unsubscribe)\M'
+    OR msg ~ '\m(we offer|i offer|we provide|i provide|we sell|our services)\M.{0,100}\m(seo|marketing|website|web design|funding|loan|customers|virtual|lead generation)\M';
+  weak_outreach := msg ~ '\m(good day|quick question|quick questions|customers|offers)\M';
+  family_relationship := relationship_value IN ('parent', 'spouse', 'other relative');
+  low_budget := budget_value ~ '^(under|below|less than)' OR budget_value ~ '^\$?3,?000( / mo| per month)?$';
 
-  -- Genuine care language written in the message remains the strongest signal.
-  IF coalesce(array_length(care_message_matches, 1), 0) > 0 THEN
+  IF explicit_pitch THEN
+    NEW.lead_type := 'solicitation';
+    NEW.classification_reason := 'Marketing: explicit business pitch or reply/stop outreach in message'
+      || CASE WHEN coalesce(cardinality(sales_matches), 0) > 0 THEN ': ' || array_to_string(sales_matches[1:5], ', ') ELSE '' END;
+  ELSIF care_request AND coalesce(cardinality(sales_matches), 0) > 0 THEN
+    NEW.lead_type := 'needs_review';
+    NEW.classification_reason := 'Needs review: care request and possible marketing language both appear in message: ' || array_to_string(sales_matches[1:5], ', ');
+  ELSIF care_request THEN
     NEW.lead_type := 'real_lead';
-    NEW.classification_reason := 'Matched care in message: ' || array_to_string(care_message_matches[1:5], ', ');
-    RETURN NEW;
-  END IF;
-
-  -- A clear solicitation in the message overrides care-related dropdowns.
-  IF coalesce(array_length(solicitation_message_matches, 1), 0) > 0 THEN
+    NEW.classification_reason := 'Real lead: care request in message'
+      || CASE WHEN coalesce(cardinality(care_matches), 0) > 0 THEN ': ' || array_to_string(care_matches[1:5], ', ') ELSE '' END
+      || '; relationship and budget do not override it';
+  ELSIF coalesce(cardinality(sales_matches), 0) > 0 THEN
     NEW.lead_type := 'solicitation';
-    NEW.classification_reason := 'Matched solicitation in message: ' || array_to_string(solicitation_message_matches[1:5], ', ');
-    RETURN NEW;
-  END IF;
-
-  SELECT array_agg(k.keyword ORDER BY k.keyword)
-    INTO care_context_matches
-  FROM public.lead_classification_keywords AS k
-  WHERE k.category = 'care'
-    AND strpos(
-      ' ' || normalized_context || ' ',
-      ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
-    ) > 0;
-
-  SELECT array_agg(k.keyword ORDER BY k.keyword)
-    INTO solicitation_context_matches
-  FROM public.lead_classification_keywords AS k
-  WHERE k.category = 'solicitation'
-    AND strpos(
-      ' ' || normalized_context || ' ',
-      ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
-    ) > 0;
-
-  -- Marketing evidence in the submission details also beats a dropdown value.
-  IF coalesce(array_length(solicitation_context_matches, 1), 0) > 0 THEN
-    NEW.lead_type := 'solicitation';
-    NEW.classification_reason := 'Matched solicitation in submission details: ' || array_to_string(solicitation_context_matches[1:5], ', ');
+    NEW.classification_reason := 'Marketing: solicitation language without a care request in message: ' || array_to_string(sales_matches[1:5], ', ');
+  ELSIF coalesce(cardinality(context_matches), 0) > 0 THEN
+    NEW.lead_type := 'needs_review';
+    NEW.classification_reason := 'Needs review: possible business-related submission details, but no clear care request';
+  ELSIF msg = '' AND family_relationship
+    AND care_value IN ('assisted living', 'memory care', 'board & care home', 'board and care', 'board & care')
+    AND budget_value ~ '[0-9]' AND NOT low_budget THEN
+    NEW.lead_type := 'real_lead';
+    NEW.classification_reason := 'Likely family inquiry: blank message, family relationship, care type and stated monthly budget';
   ELSE
     NEW.lead_type := 'needs_review';
-    IF coalesce(array_length(care_context_matches, 1), 0) > 0 THEN
-      -- A care dropdown by itself is never enough to call a lead real.
-      NEW.classification_reason := 'Needs review: care-related form fields matched: ' || array_to_string(care_context_matches[1:5], ', ') || '; the message had no care or solicitation keywords';
-    ELSIF length(trim(normalized_message)) < 12 THEN
-      NEW.classification_reason := 'Needs review: empty or very short message, with no keyword match';
-    ELSE
-      NEW.classification_reason := 'Needs review: no care or solicitation keywords matched';
-    END IF;
+    NEW.classification_reason := 'Needs review: ' ||
+      CASE WHEN msg = '' THEN 'blank message; insufficient supporting family/care/budget evidence'
+           WHEN weak_outreach THEN 'generic outreach wording without a clear care request or proven sales pitch'
+           WHEN coalesce(cardinality(care_matches), 0) > 0 THEN 'care terms appear but no clear care request'
+           ELSE 'no clear care request or sales pitch in message; care-related form fields alone are insufficient' END
+      || CASE WHEN relationship_value = 'self' THEN '; Self is a caution signal, not proof of marketing' ELSE '' END
+      || CASE WHEN low_budget THEN '; lowest budget is a caution signal, not proof of marketing' ELSE '' END;
   END IF;
-
   RETURN NEW;
 END;
 $$;
@@ -291,6 +291,8 @@ GRANT EXECUTE ON FUNCTION public.should_notify_lead(uuid) TO anon, authenticated
 UPDATE public.leads
 SET lead_type = lead_type
 WHERE classified_by <> 'manual';
+
+COMMIT;
 
 -- The SQL Editor returns the existing-lead totals after the backfill.
 SELECT lead_type, count(*) AS lead_count

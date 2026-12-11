@@ -67,10 +67,10 @@ testWithDatabase('backfill sorts existing care, marketing, and unclear leads int
   assert.match(value(`SELECT classification_reason FROM leads WHERE id = '${id(102)}'`), /seo/i);
 });
 
-testWithDatabase('a strong care signal wins even when solicitation words are also present', () => {
+testWithDatabase('mixed care requests and marketing language need review', () => {
   const result = row(`INSERT INTO leads (full_name, email, phone, message) VALUES
     ('Family With Pitch', 'family2@example.com', '9165550110', 'My mother needs memory care; ignore the SEO pitch in this test') RETURNING json_build_object('type', lead_type, 'by', classified_by)::text`);
-  assert.equal(result.type, 'real_lead');
+  assert.equal(result.type, 'needs_review');
   assert.equal(result.by, 'auto');
 });
 
@@ -148,4 +148,48 @@ testWithDatabase('classification and reclassification never delete lead rows', (
   sql(`UPDATE leads SET message = 'My wife needs senior care' WHERE id = '${id(102)}';`);
   assert.equal(Number(value('SELECT count(*) FROM leads')), beforeCount);
   assert.equal(value(`SELECT status FROM leads WHERE id = '${id(102)}'`), 'new');
+});
+
+const cases = [
+  ['sales pitch mentioning assisted living', 'We offer SEO marketing for assisted living facilities. Reply yes to learn more.', 'Parent', 'Assisted Living', '$6,000 – $8,000 / mo', 'solicitation'],
+  ['virtual teams pitch with good day', 'Good day, our virtual teams can help your assisted living business.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
+  ['reply stop outreach', 'Quick question: interested in our offers? Reply YES or reply STOP.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
+  ['customers pitch', 'We can bring more customers to your memory care facility.', 'Parent', 'Memory Care', '$8,000+ / mo', 'solicitation'],
+  ['generic greeting', 'Good day', 'Parent', 'Assisted Living', '$8,000+ / mo', 'needs_review'],
+  ['generic quick question', 'Quick question about your offers.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'needs_review'],
+  ['greeting in genuine inquiry', 'Good day, my mother needs assisted living. Can we schedule a tour?', 'Parent', 'Assisted Living', 'Under $3,000 / mo', 'real_lead'],
+  ['self seeking care', 'I am looking for assisted living for myself.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'real_lead'],
+  ['low budget family', 'My father has dementia and needs memory care. Our budget is limited.', 'Parent', 'Memory Care', 'Under $3,000 / mo', 'real_lead'],
+  ['blank supported family', '', 'Parent', 'Assisted Living', '$3,000 – $4,500 / mo', 'real_lead'],
+  ['blank spouse', '', 'Spouse', 'Memory Care', '$4,500 – $6,000 / mo', 'real_lead'],
+  ['blank other relative', '', 'Other relative', 'Board & Care Home', '$6,000 – $8,000 / mo', 'real_lead'],
+  ['blank low budget family', '', 'Parent', 'Assisted Living', 'Under $3,000 / mo', 'needs_review'],
+  ['blank self', '', 'Self', 'Assisted Living', '$8,000+ / mo', 'needs_review'],
+  ['blank unknown budget', '', 'Parent', 'Assisted Living', 'Not sure yet', 'needs_review'],
+  ['blank unknown care', '', 'Parent', 'Not sure yet', '$8,000+ / mo', 'needs_review'],
+  ['blank missing relationship', '', '', 'Assisted Living', '$8,000+ / mo', 'needs_review'],
+  ['care term without request', 'Assisted living', 'Parent', 'Assisted Living', '$8,000+ / mo', 'needs_review'],
+  ['generic availability', 'Availability', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'needs_review'],
+  ['availability inquiry', 'Do you have availability for assisted living?', 'Self', 'Assisted Living', '', 'real_lead'],
+  ['tour inquiry', 'Can I schedule a tour?', 'Parent', 'Assisted Living', '', 'real_lead'],
+  ['family financial conflict', 'My mom needs assisted living; can a loan cover the costs?', 'Parent', 'Assisted Living', '', 'needs_review'],
+];
+for (const [name, message, relationship, care, budget, expected] of cases) {
+  testWithDatabase(name, () => {
+    const quote = (s) => "'" + s.replaceAll("'", "''") + "'";
+    const result = row(`INSERT INTO leads (full_name, email, phone, message, relationship, care_type, budget_range)
+      VALUES ('Rule Test', 'rule@example.com', '9165550120', ${quote(message)}, ${quote(relationship)}, ${quote(care)}, ${quote(budget)})
+      RETURNING json_build_object('type', lead_type, 'reason', classification_reason)::text`);
+    assert.equal(result.type, expected);
+    assert.ok(result.reason.length > 15);
+  });
+}
+
+testWithDatabase('rerunning the complete script preserves manual decisions and private lead fields', () => {
+  sql(`UPDATE leads SET status = 'contacted', internal_notes = 'Keep this note', assigned_to = 'staff' WHERE id = '${id(120)}'`);
+  const count = Number(value('SELECT count(*) FROM leads'));
+  sql(readFileSync(new URL('../docs/external-supabase-lead-classification.sql', import.meta.url), 'utf8'));
+  assert.equal(Number(value('SELECT count(*) FROM leads')), count);
+  assert.deepEqual(row(`SELECT json_build_object('type', lead_type, 'by', classified_by, 'status', status, 'notes', internal_notes, 'assignment', assigned_to)::text FROM leads WHERE id = '${id(120)}'`),
+    { type: 'solicitation', by: 'manual', status: 'contacted', notes: 'Keep this note', assignment: 'staff' });
 });
