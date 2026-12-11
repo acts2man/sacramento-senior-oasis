@@ -56,7 +56,7 @@ const FILTERS: Array<{ value: LeadFilter; label: string }> = [
   { value: "needs_review", label: "Needs Review" },
 ];
 
-const CLASSIFICATION_SETUP_MESSAGE = "Lead sorting needs its one-time database setup. Run docs/external-supabase-lead-classification.sql in your separate database's SQL Editor, then reload this page. No classification change was saved.";
+const CLASSIFICATION_SETUP_MESSAGE = "Lead sorting needs its one-time database setup. Open docs/external-supabase-lead-classification.sql in the project files, copy all of its contents into your separate database's SQL Editor, and click Run. Then reload this page. No classification change was saved.";
 
 function classificationErrorMessage(message: string) {
   const mentionsClassificationColumn = /classification_reason|classified_by|lead_type/i.test(message);
@@ -247,7 +247,7 @@ export default function Leads() {
           <div role="alert" className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 py-3">
             <p className="font-medium text-amber-200">Lead sorting needs one-time database setup</p>
             <p className="mt-1 text-sm leading-relaxed text-neutral-300">
-              Run <code className="rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-amber-100">docs/external-supabase-lead-classification.sql</code> in your separate database's SQL Editor, then reload this page. Your leads are safe, but classification changes cannot be saved until this is done.
+              Open <code className="rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-amber-100">docs/external-supabase-lead-classification.sql</code> in the project files, copy all of its contents into your separate database's SQL Editor, and click Run. Then reload this page. Your leads are safe, but classification changes cannot be saved until this is done.
             </p>
           </div>
         )}
