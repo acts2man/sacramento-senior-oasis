@@ -6,4 +6,4 @@
 - [x] Suppress emails and placement forwarding for automatically classified solicitations.
 - [x] Test classification rules, admin interactions, and the production build.
 - [x] Explain missing external classification columns in the admin instead of showing a raw schema-cache error.
-- [ ] Apply the prepared SQL to the external Supabase project and record its backfill counts (requires the project owner to run the SQL there).
+- [x] Apply the prepared SQL to the external Supabase project and record its backfill counts: 53 real leads, 3 needing review, and 0 marketing submissions (56 total).
