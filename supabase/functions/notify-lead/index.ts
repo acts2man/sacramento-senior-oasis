@@ -20,6 +20,36 @@ const FROM_EMAIL =
 
 const SITE_URL = "https://sacramentoelderlycare.com";
 
+// The site's primary database. The public RPC returns only a boolean for an
+// unguessable lead UUID, so this function can honor the database trigger's
+// classification without granting public access to lead contents.
+const EXTERNAL_SUPABASE_URL = "https://egkijquraggcubnhwfho.supabase.co";
+const EXTERNAL_SUPABASE_ANON_KEY = "sb_publishable_F7Or6jzOKiOBEmIizzzIug_ZQph8u-g";
+
+async function shouldNotifyLead(leadId?: string): Promise<boolean> {
+  if (!leadId) return true;
+  try {
+    const res = await fetch(`${EXTERNAL_SUPABASE_URL}/rest/v1/rpc/should_notify_lead`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": EXTERNAL_SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${EXTERNAL_SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ _lead_id: leadId }),
+    });
+    if (!res.ok) {
+      // Fail open: a setup or network problem must never silence a real family.
+      console.error("shouldNotifyLead check failed; sending alert", res.status);
+      return true;
+    }
+    return (await res.json()) !== false;
+  } catch (err) {
+    console.error("shouldNotifyLead check threw; sending alert", err);
+    return true;
+  }
+}
+
 interface LeadPayload {
   id?: string;
   full_name: string;
@@ -248,6 +278,14 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    if (!(await shouldNotifyLead(lead.id))) {
+      console.log("notify-lead: solicitation classified by database; notifications and placement forward skipped", lead.id);
+      return new Response(JSON.stringify({ ok: true, skipped: "solicitation" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const result = await notify(lead);
     // Additive, best-effort forward to the placement agency intake. Self-
     // contained try/catch inside — it never throws, so it cannot affect the

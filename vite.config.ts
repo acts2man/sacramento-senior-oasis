@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { writeFileSync, mkdirSync, readFileSync } from "fs";
@@ -36,7 +36,7 @@ const sitemapPlugin = () => ({
  * that the importer now produces those values on its own. An override that
  * silently diverges from a fixed importer is how the original bug returns.
  */
-const licenseGatePlugin = () => ({
+const licenseGatePlugin = (): Plugin => ({
   name: "verify-license-claims",
   buildStart() {
     const csv = readFileSync(

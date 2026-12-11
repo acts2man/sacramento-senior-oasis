@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { before, test } from 'node:test';
+
+const databaseUrl = process.env.LEAD_TEST_DATABASE_URL;
+const sql = (query) => {
+  if (!databaseUrl) throw new Error('LEAD_TEST_DATABASE_URL is required');
+  return execFileSync('psql', [databaseUrl, '-v', 'ON_ERROR_STOP=1', '-qAt', '-c', query], {
+    encoding: 'utf8',
+  }).trim();
+};
+const row = (query) => JSON.parse(sql(query));
+const value = (query) => sql(query);
+const id = (n) => `00000000-0000-0000-0000-000000000${String(n).padStart(3, '0')}`;
+
+before(() => {
+  if (!databaseUrl) return;
+  const host = new URL(databaseUrl).hostname;
+  assert.ok(['localhost', '127.0.0.1'].includes(host), 'Classification tests may only run against a local disposable database');
+
+  sql(`
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+    END $$;
+    CREATE SCHEMA IF NOT EXISTS auth;
+    CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
+    CREATE TABLE IF NOT EXISTS public.leads (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      created_at timestamptz NOT NULL DEFAULT now(),
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      full_name text NOT NULL,
+      email text NOT NULL,
+      phone text NOT NULL,
+      inquiry_for_community text,
+      inquiry_for_community_id text,
+      inquiry_for_city text,
+      care_type text,
+      move_in_timeline text,
+      budget_range text,
+      relationship text,
+      message text,
+      source_page text,
+      status text NOT NULL DEFAULT 'new',
+      assigned_to text,
+      internal_notes text
+    );
+    CREATE OR REPLACE FUNCTION public.has_role(uuid, text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
+    INSERT INTO public.leads (id, full_name, email, phone, message) VALUES
+      ('${id(101)}', 'Existing Family', 'family@example.com', '9165550101', 'My mother needs memory care'),
+      ('${id(102)}', 'Existing Marketer', 'pitch@example.com', '9165550102', 'SEO services to rank higher'),
+      ('${id(103)}', 'Existing Unknown', 'unknown@example.com', '9165550103', '')
+    ON CONFLICT (id) DO NOTHING;
+  `);
+  sql(readFileSync(new URL('../docs/external-supabase-lead-classification.sql', import.meta.url), 'utf8'));
+});
+
+const testWithDatabase = (name, fn) => test(name, { skip: !databaseUrl }, fn);
+
+testWithDatabase('backfill sorts existing care, marketing, and unclear leads into the three required buckets', () => {
+  assert.equal(value(`SELECT lead_type FROM leads WHERE id = '${id(101)}'`), 'real_lead');
+  assert.equal(value(`SELECT lead_type FROM leads WHERE id = '${id(102)}'`), 'solicitation');
+  assert.equal(value(`SELECT lead_type FROM leads WHERE id = '${id(103)}'`), 'needs_review');
+  assert.match(value(`SELECT classification_reason FROM leads WHERE id = '${id(101)}'`), /memory care/);
+  assert.match(value(`SELECT classification_reason FROM leads WHERE id = '${id(102)}'`), /seo/i);
+});
+
+testWithDatabase('a strong care signal wins even when solicitation words are also present', () => {
+  const result = row(`INSERT INTO leads (full_name, email, phone, message) VALUES
+    ('Family With Pitch', 'family2@example.com', '9165550110', 'My mother needs memory care; ignore the SEO pitch in this test') RETURNING json_build_object('type', lead_type, 'by', classified_by)::text`);
+  assert.equal(result.type, 'real_lead');
+  assert.equal(result.by, 'auto');
+});
+
+testWithDatabase('solicitation signals without care signals are moved to marketing', () => {
+  const result = row(`INSERT INTO leads (full_name, email, phone, message) VALUES
+    ('Agency Pitch', 'agency@example.com', '9165550111', 'Our agency can grow your business with backlinks and a free audit') RETURNING json_build_object('type', lead_type, 'reason', classification_reason)::text`);
+  assert.equal(result.type, 'solicitation');
+  assert.match(result.reason, /backlinks|free audit|grow your business/i);
+});
+
+testWithDatabase('an empty or very short message without keyword matches needs review', () => {
+  assert.equal(value(`INSERT INTO leads (full_name, email, phone, message) VALUES ('Short One', 'short@example.com', '9165550112', '') RETURNING lead_type`), 'needs_review');
+  assert.equal(value(`INSERT INTO leads (full_name, email, phone, message) VALUES ('Short Two', 'short2@example.com', '9165550113', 'Hello') RETURNING lead_type`), 'needs_review');
+});
+
+testWithDatabase('keywords match whole phrases rather than substrings inside unrelated words', () => {
+  assert.equal(value(`INSERT INTO leads (full_name, email, phone, message) VALUES ('Seattle Researcher', 'seattle@example.com', '9165550114', 'Researching options in the Seattle area') RETURNING lead_type`), 'needs_review');
+});
+
+testWithDatabase('public form inserts still work without public access to the keyword settings', () => {
+  sql(`GRANT INSERT ON leads TO anon;
+    SET ROLE anon;
+    INSERT INTO leads (full_name, email, phone, message) VALUES ('Public Family', 'public@example.com', '9165550117', 'My father needs assisted living');
+    RESET ROLE;`);
+  assert.equal(value(`SELECT lead_type FROM leads WHERE email = 'public@example.com'`), 'real_lead');
+});
+
+testWithDatabase('manual choices are never overwritten by later automatic updates', () => {
+  sql(`INSERT INTO leads (id, full_name, email, phone, message) VALUES ('${id(120)}', 'Manual Choice', 'manual@example.com', '9165550115', 'My dad needs assisted living');
+       UPDATE leads SET lead_type = 'solicitation', classified_by = 'manual', classification_reason = 'Manually reviewed' WHERE id = '${id(120)}';
+       UPDATE leads SET message = 'SEO backlinks free audit' WHERE id = '${id(120)}';`);
+  const result = row(`SELECT json_build_object('type', lead_type, 'by', classified_by, 'reason', classification_reason)::text FROM leads WHERE id = '${id(120)}'`);
+  assert.deepEqual(result, { type: 'solicitation', by: 'manual', reason: 'Manually reviewed' });
+});
+
+testWithDatabase('adding a keyword in the settings table changes future classifications without rebuilding the function', () => {
+  sql(`INSERT INTO lead_classification_keywords (keyword, category) VALUES ('timeshare pitch', 'solicitation') ON CONFLICT (keyword) DO NOTHING;`);
+  assert.equal(value(`INSERT INTO leads (full_name, email, phone, message) VALUES ('New Keyword', 'keyword@example.com', '9165550116', 'This is a timeshare pitch') RETURNING lead_type`), 'solicitation');
+});
+
+testWithDatabase('notifications remain enabled for real and review leads but are suppressed for marketing', () => {
+  assert.equal(value(`SELECT should_notify_lead('${id(101)}')`), 't');
+  assert.equal(value(`SELECT should_notify_lead('${id(102)}')`), 'f');
+  assert.equal(value(`SELECT should_notify_lead('${id(103)}')`), 't');
+});
+
+testWithDatabase('classification and reclassification never delete lead rows', () => {
+  const beforeCount = Number(value('SELECT count(*) FROM leads'));
+  sql(`UPDATE leads SET message = 'My wife needs senior care' WHERE id = '${id(102)}';`);
+  assert.equal(Number(value('SELECT count(*) FROM leads')), beforeCount);
+  assert.equal(value(`SELECT status FROM leads WHERE id = '${id(102)}'`), 'new');
+});
