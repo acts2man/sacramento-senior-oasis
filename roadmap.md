@@ -15,3 +15,6 @@
 - [x] Tighten business visibility/brand promotion detection and test both new screenshot examples, existing-row backfill, and genuine-family safeguards (63 project tests pass).
 - [x] Add and verify timeline/budget sorting in Leads, with unknown values last and URL-persistent choices; browser checks passed on desktop/mobile with existing classification actions.
 - [x] Deliver the tested v4 SQL for external activation.
+
+- [x] Group real inquiries by matching email or phone, preserve expandable location details, and count once across Leads and dashboard.
+- [x] Verify grouping rules (6 tests), selection, sorting, detail editing, desktop/mobile expansion, and dashboard counts with synthetic fixtures.

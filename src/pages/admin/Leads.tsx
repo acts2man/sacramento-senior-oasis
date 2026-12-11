@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
+import { groupLeads } from "@/lib/leadGrouping.mjs";
 import { LEAD_SORT_OPTIONS, sortLeads } from "@/lib/leadSorting.mjs";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,8 @@ type Lead = {
   classification_reason: string | null;
 };
 
+type LeadGroup = Lead & { inquiries: Lead[]; first_inquiry_at: string };
+
 type ClassificationFields = Pick<Lead, "lead_type" | "classified_by" | "classification_reason">;
 
 const STATUSES = ["new", "contacted", "qualified", "placed", "closed"];
@@ -76,6 +79,7 @@ export default function Leads() {
   const sort = LEAD_SORT_OPTIONS.some((option) => option.value === requestedSort) ? requestedSort : "date_desc";
   const [selected, setSelected] = useState<Lead | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [classificationSetupNeeded, setClassificationSetupNeeded] = useState(false);
 
   const load = async () => {
@@ -100,8 +104,10 @@ export default function Leads() {
 
   useEffect(() => { load(); }, []);
 
+  const grouped = useMemo(() => groupLeads(leads ?? []) as LeadGroup[], [leads]);
+
   const counts = useMemo(() => {
-    const all = leads ?? [];
+    const all = grouped;
     return {
       all: all.length,
       main: all.filter((l) => l.lead_type !== "solicitation").length,
@@ -109,12 +115,12 @@ export default function Leads() {
       solicitation: all.filter((l) => l.lead_type === "solicitation").length,
       needs_review: all.filter((l) => l.lead_type === "needs_review").length,
     };
-  }, [leads]);
+  }, [grouped]);
 
   const filtered = useMemo(() => {
     if (!leads) return [];
     const q = search.trim().toLowerCase();
-    const out = leads.filter((l) => {
+    const out = grouped.filter((group) => group.inquiries.some((l) => {
       if (typeFilter === "main" && l.lead_type === "solicitation") return false;
       if (typeFilter !== "main" && typeFilter !== "all" && l.lead_type !== typeFilter) return false;
       if (statusFilter !== "all" && l.status !== statusFilter) return false;
@@ -125,9 +131,9 @@ export default function Leads() {
         (l.inquiry_for_community ?? "").toLowerCase().includes(q) ||
         (l.inquiry_for_city ?? "").toLowerCase().includes(q)
       );
-    });
-    return sortLeads(out, sort) as Lead[];
-  }, [leads, search, statusFilter, typeFilter, sort]);
+    }));
+    return sortLeads(out, sort) as LeadGroup[];
+  }, [leads, grouped, search, statusFilter, typeFilter, sort]);
 
   const updateLocalLead = (updated: Lead) => {
     setLeads((prev) => prev?.map((p) => (p.id === updated.id ? updated : p)) ?? null);
@@ -229,8 +235,9 @@ export default function Leads() {
     });
   };
 
-  const allVisibleSelected = filtered.length > 0 && filtered.every((lead) => selectedIds.has(lead.id));
-  const someVisibleSelected = filtered.some((lead) => selectedIds.has(lead.id));
+  const visibleInquiries = filtered.flatMap((group) => group.inquiries);
+  const allVisibleSelected = visibleInquiries.length > 0 && visibleInquiries.every((lead) => selectedIds.has(lead.id));
+  const someVisibleSelected = visibleInquiries.some((lead) => selectedIds.has(lead.id));
 
   if (!leads) {
     return <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-coral-500" /></div>;
@@ -241,7 +248,7 @@ export default function Leads() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-serif text-white">Leads</h1>
-          <p className="text-sm text-neutral-400">Real family inquiries stay in Main. Marketing is sorted separately, never deleted.</p>
+          <p className="text-sm text-neutral-400">Real family inquiries stay in Main. Repeat real inquiries with the same email or phone count once; expand to see each location. Marketing stays separate.</p>
         </div>
 
         {classificationSetupNeeded && (
@@ -310,7 +317,7 @@ export default function Leads() {
 
         {selectedIds.size > 0 && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border border-coral-500/50 bg-teal-900 px-4 py-3">
-            <span className="flex-1 text-sm text-white">{selectedIds.size} selected</span>
+            <span className="flex-1 text-sm text-white">{selectedIds.size} inquiries selected</span>
             <Button size="sm" onClick={() => void classifySelected("real_lead")} className="bg-teal-600 hover:bg-teal-500 text-white">
               <UserRoundCheck className="mr-2 h-4 w-4" /> Mark as Real Lead
             </Button>
@@ -332,7 +339,7 @@ export default function Leads() {
                       onCheckedChange={(checked) => {
                         setSelectedIds((current) => {
                           const next = new Set(current);
-                          filtered.forEach((lead) => checked === true ? next.add(lead.id) : next.delete(lead.id));
+                          visibleInquiries.forEach((lead) => checked === true ? next.add(lead.id) : next.delete(lead.id));
                           return next;
                         });
                       }}
@@ -355,22 +362,26 @@ export default function Leads() {
                 {filtered.length === 0 && (
                   <tr><td colSpan={11} className="text-center text-neutral-400 py-10">No leads match the current filters.</td></tr>
                 )}
-                {filtered.map((lead) => (
-                  <tr
-                    key={lead.id}
+                {filtered.map((lead) => ([
+                  <tr key={lead.id}
                     onClick={() => setSelected(lead)}
                     className="hover:bg-teal-800/40 cursor-pointer text-neutral-200"
                   >
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         aria-label={`Select ${lead.full_name}`}
-                        checked={selectedIds.has(lead.id)}
-                        onCheckedChange={(checked) => toggleSelected(lead.id, checked === true)}
+                        checked={lead.inquiries.every((item) => selectedIds.has(item.id)) ? true : lead.inquiries.some((item) => selectedIds.has(item.id)) ? "indeterminate" : false}
+                        onCheckedChange={(checked) => lead.inquiries.forEach((item) => toggleSelected(item.id, checked === true))}
                         className="border-neutral-500 data-[state=checked]:bg-coral-500"
                       />
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-neutral-400">{format(new Date(lead.created_at), "MMM d, yyyy")}</td>
-                    <td className="px-4 py-3 text-white">{lead.full_name}</td>
+                    <td className="px-4 py-3 text-white">{lead.full_name}
+                      {lead.inquiries.length > 1 && <button type="button" aria-label={`Show inquiries for ${lead.full_name}`} aria-expanded={expandedIds.has(lead.id)} onClick={(e) => {
+                        e.stopPropagation();
+                        setExpandedIds((current) => { const next = new Set(current); if (next.has(lead.id)) next.delete(lead.id); else next.add(lead.id); return next; });
+                      }} className="mt-1 block whitespace-nowrap text-xs text-coral-300 underline">{expandedIds.has(lead.id) ? "Hide" : "Show"} {lead.inquiries.length} inquiries</button>}
+                    </td>
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}><LeadTypeBadge lead={lead} /></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-1">
@@ -391,8 +402,21 @@ export default function Leads() {
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <ClassificationIconActions lead={lead} onClassify={classifyLead} />
                     </td>
-                  </tr>
-                ))}
+                  </tr>,
+                  expandedIds.has(lead.id) && <tr key={`${lead.id}-inquiries`}><td colSpan={11} className="px-6 py-4 bg-teal-900">
+                    <div className="max-w-[calc(100vw-6rem)] md:max-w-[calc(100vw-22rem)]">
+                    <div className="mb-3 text-sm text-neutral-300">Each inquiry is retained separately. Row actions above apply to the latest inquiry; select the group checkbox to update all inquiries.</div>
+                    <div className="space-y-3">{lead.inquiries.map((inquiry) => <div key={inquiry.id} className="rounded border border-teal-800 p-3 text-neutral-200">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong>{inquiry.inquiry_for_community || inquiry.inquiry_for_city || "General inquiry"}</strong>
+                        <Button size="sm" variant="outline" onClick={() => setSelected(inquiry)} className="border-teal-700 bg-teal-800 text-white">Open inquiry for {inquiry.inquiry_for_community || inquiry.inquiry_for_city || "General inquiry"}</Button>
+                      </div>
+                      <p className="mt-2 text-xs text-neutral-400">{format(new Date(inquiry.created_at), "MMM d, yyyy 'at' h:mm a")} · {inquiry.status} · {inquiry.move_in_timeline || "Timeline not stated"} · {inquiry.budget_range || "Budget not stated"}</p>
+                      <p className="mt-2 whitespace-pre-wrap text-sm">{inquiry.message || "No message provided"}</p>
+                    </div>)}</div>
+                    </div>
+                  </td></tr>
+                ]))}
               </tbody>
             </table>
           </div>
