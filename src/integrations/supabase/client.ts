@@ -4,6 +4,7 @@
 // Cloud instance and gets regenerated, so we can't rely on it here.
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
+import { brokeredPreviewStorage } from './previewAuthStorage';
 
 const SUPABASE_URL = 'https://egkijquraggcubnhwfho.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_F7Or6jzOKiOBEmIizzzIug_ZQph8u-g';
@@ -13,7 +14,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_F7Or6jzOKiOBEmIizzzIug_ZQph8u-g
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: localStorage,
+    storage: brokeredPreviewStorage(),
     persistSession: true,
     autoRefreshToken: true,
   }
