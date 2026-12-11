@@ -54,6 +54,9 @@ before(() => {
       ('${id(103)}', 'Existing Unknown', 'unknown@example.com', '9165550103', '')
     ON CONFLICT (id) DO NOTHING;
   `);
+  sql(`INSERT INTO leads (id, full_name, email, phone, message, care_type, relationship, budget_range) VALUES
+    ('${id(104)}', 'Existing Brand Pitch', 'brand@example.com', '9165550104', 'We can position your brand above competitors within 24 hours - no waiting, no complicated setup. Would you like to get more details about it?', 'Assisted Living', 'Self', 'Under $3,000 / mo'),
+    ('${id(105)}', 'Existing Visibility Pitch', 'visibility@example.com', '9165550105', 'If customers are searching for what you offer, your business should show up first. We can make that happen within a day. Want to see how easy it is?', 'Assisted Living', 'Self', 'Under $3,000 / mo');`);
   sql(readFileSync(new URL('../docs/external-supabase-lead-classification.sql', import.meta.url), 'utf8'));
 });
 
@@ -65,6 +68,13 @@ testWithDatabase('backfill sorts existing care, marketing, and unclear leads int
   assert.equal(value(`SELECT lead_type FROM leads WHERE id = '${id(103)}'`), 'needs_review');
   assert.match(value(`SELECT classification_reason FROM leads WHERE id = '${id(101)}'`), /memory care/);
   assert.match(value(`SELECT classification_reason FROM leads WHERE id = '${id(102)}'`), /seo/i);
+});
+
+testWithDatabase('backfill corrects both reported business visibility pitches', () => {
+  assert.equal(value(`SELECT lead_type FROM leads WHERE id = '${id(104)}'`), 'solicitation');
+  assert.equal(value(`SELECT lead_type FROM leads WHERE id = '${id(105)}'`), 'solicitation');
+  assert.equal(value(`SELECT should_notify_lead('${id(104)}')`), 'f');
+  assert.equal(value(`SELECT should_notify_lead('${id(105)}')`), 'f');
 });
 
 testWithDatabase('mixed care requests and marketing language need review', () => {
@@ -151,6 +161,15 @@ testWithDatabase('classification and reclassification never delete lead rows', (
 });
 
 const cases = [
+  ['Nathaniel brand positioning pitch', 'We can position your brand above competitors within 24 hours - no waiting, no complicated setup. Would you like to get more details about it?', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
+  ['Eric business visibility pitch', 'If customers are searching for what you offer, your business should show up first. We can make that happen within a day. Want to see how easy it is?', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
+  ['brand pitch with family dropdowns', 'We can position your brand above competitors within 24 hours.', 'Parent', 'Memory Care', '$8,000+ / mo', 'solicitation'],
+  ['visibility pitch containing care language', 'My mother needs assisted living. Your business should show up first. We can make that happen.', 'Parent', 'Assisted Living', '$8,000+ / mo', 'solicitation'],
+  ['brand positioning punctuation and capitalization', 'WE CAN POSITION YOUR BRAND ABOVE COMPETITORS within 24 hours!', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
+  ['website ranking variant', 'Our team can get your website to the top of search results.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
+  ['competitor comparison by family', 'My father needs assisted living. How does your facility compare with competitors?', 'Parent', 'Assisted Living', 'Under $3,000 / mo', 'real_lead'],
+  ['customers mentioned in family inquiry', 'My mother needs memory care. Do your customers have private rooms?', 'Parent', 'Memory Care', '$4,500 – $6,000 / mo', 'real_lead'],
+  ['generic business message is uncertain', 'I have a question about your business.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'needs_review'],
   ['sales pitch mentioning assisted living', 'We offer SEO marketing for assisted living facilities. Reply yes to learn more.', 'Parent', 'Assisted Living', '$6,000 – $8,000 / mo', 'solicitation'],
   ['virtual teams pitch with good day', 'Good day, our virtual teams can help your assisted living business.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],
   ['reply stop outreach', 'Quick question: interested in our offers? Reply YES or reply STOP.', 'Self', 'Assisted Living', 'Under $3,000 / mo', 'solicitation'],

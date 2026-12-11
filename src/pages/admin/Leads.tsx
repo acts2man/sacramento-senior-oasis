@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
+import { LEAD_SORT_OPTIONS, sortLeads } from "@/lib/leadSorting.mjs";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "date-fns";
-import { Loader2, Search, Mail, Phone, ArrowUpDown, UserRoundCheck, Megaphone } from "lucide-react";
+import { Loader2, Search, Mail, Phone, UserRoundCheck, Megaphone } from "lucide-react";
 import { StatusBadge } from "./Dashboard";
 import { toast } from "sonner";
 
@@ -69,7 +71,9 @@ export default function Leads() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<LeadFilter>("main");
-  const [sortDesc, setSortDesc] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSort = searchParams.get("sort");
+  const sort = LEAD_SORT_OPTIONS.some((option) => option.value === requestedSort) ? requestedSort : "date_desc";
   const [selected, setSelected] = useState<Lead | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [classificationSetupNeeded, setClassificationSetupNeeded] = useState(false);
@@ -122,11 +126,8 @@ export default function Leads() {
         (l.inquiry_for_city ?? "").toLowerCase().includes(q)
       );
     });
-    return [...out].sort((a, b) => {
-      const diff = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-      return sortDesc ? -diff : diff;
-    });
-  }, [leads, search, statusFilter, typeFilter, sortDesc]);
+    return sortLeads(out, sort) as Lead[];
+  }, [leads, search, statusFilter, typeFilter, sort]);
 
   const updateLocalLead = (updated: Lead) => {
     setLeads((prev) => prev?.map((p) => (p.id === updated.id ? updated : p)) ?? null);
@@ -291,14 +292,20 @@ export default function Leads() {
               {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button
-            variant="outline"
-            onClick={() => setSortDesc((v) => !v)}
-            className="bg-teal-900/60 border-teal-800 text-white hover:bg-teal-800 hover:text-white"
-          >
-            <ArrowUpDown className="w-4 h-4 mr-2" />
-            {sortDesc ? "Newest first" : "Oldest first"}
-          </Button>
+          <Select value={sort} onValueChange={(value) => {
+            setSearchParams((current) => {
+              const next = new URLSearchParams(current);
+              next.set("sort", value);
+              return next;
+            });
+          }}>
+            <SelectTrigger aria-label="Sort leads" className="w-full md:w-64 bg-teal-900/60 border-teal-800 text-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LEAD_SORT_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
 
         {selectedIds.size > 0 && (
@@ -338,14 +345,15 @@ export default function Leads() {
                   <th className="text-left px-4 py-3 font-medium">Contact</th>
                   <th className="text-left px-4 py-3 font-medium">Inquiry</th>
                   <th className="hidden 2xl:table-cell text-left px-4 py-3 font-medium">Care type</th>
-                  <th className="hidden 2xl:table-cell text-left px-4 py-3 font-medium">Timeline</th>
+                  <th className="text-left px-4 py-3 font-medium">Timeline</th>
+                  <th className="text-left px-4 py-3 font-medium">Budget</th>
                   <th className="text-left px-4 py-3 font-medium">Status</th>
                   <th className="text-right px-4 py-3 font-medium">Sort</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-teal-800">
                 {filtered.length === 0 && (
-                  <tr><td colSpan={10} className="text-center text-neutral-400 py-10">No leads match the current filters.</td></tr>
+                  <tr><td colSpan={11} className="text-center text-neutral-400 py-10">No leads match the current filters.</td></tr>
                 )}
                 {filtered.map((lead) => (
                   <tr
@@ -377,7 +385,8 @@ export default function Leads() {
                       {lead.inquiry_for_community || lead.inquiry_for_city || <span className="text-neutral-500">—</span>}
                     </td>
                     <td className="hidden 2xl:table-cell px-4 py-3 text-neutral-300">{lead.care_type ?? <span className="text-neutral-500">—</span>}</td>
-                    <td className="hidden 2xl:table-cell px-4 py-3 text-neutral-300">{lead.move_in_timeline ?? <span className="text-neutral-500">—</span>}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-neutral-300">{lead.move_in_timeline || <span className="text-neutral-500">—</span>}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-neutral-300">{lead.budget_range || <span className="text-neutral-500">—</span>}</td>
                     <td className="px-4 py-3"><StatusBadge status={lead.status} /></td>
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <ClassificationIconActions lead={lead} onClassify={classifyLead} />

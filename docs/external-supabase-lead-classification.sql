@@ -1,4 +1,4 @@
--- Sacramento ElderCare Directory: message-first lead classification v3
+-- Sacramento ElderCare Directory: message-first lead classification v4
 -- Copy ALL contents into the same SQL Editor used for the previous setup.
 -- Run once, then reload Admin > Leads. Safe to run again.
 BEGIN;
@@ -155,7 +155,10 @@ INSERT INTO public.lead_classification_keywords (keyword, category) VALUES
   ('reply yes', 'solicitation'),
   ('reply stop', 'solicitation'),
   ('respond yes', 'solicitation'),
-  ('unsubscribe', 'solicitation')
+  ('unsubscribe', 'solicitation'),
+  ('position your brand', 'solicitation'),
+  ('your brand above competitors', 'solicitation'),
+  ('your business should show up first', 'solicitation')
 ON CONFLICT (keyword) DO NOTHING;
 
 COMMENT ON TABLE public.lead_classification_keywords IS
@@ -180,6 +183,7 @@ DECLARE
   care_request boolean;
   explicit_pitch boolean;
   weak_outreach boolean;
+  visibility_pitch boolean;
   low_budget boolean;
   family_relationship boolean;
 BEGIN
@@ -218,6 +222,13 @@ BEGIN
     OR msg ~ '\m(can|could|would|want|like|schedule|arrange|book)\M.{0,35}\mtour\M'
     OR msg ~ '\m(do you have|is there|what is|what are|how much|any)\M.{0,60}\m(availability|available rooms|available beds|openings|cost per month|monthly cost|assisted living|memory care)\M';
 
+  -- Commercial visibility promises are sales intent, not care requests.
+  -- Require a business/brand target plus an offer or ranking promise, not
+  -- standalone words like customers or competitors in a family inquiry.
+  visibility_pitch :=
+    msg ~ '\m(we can|we will|we could|i can|i will|let us|our team)\M.{0,80}\m(position|rank|promote|boost|put|place|get|make)\M.{0,60}\m(your brand|your business|your website|your company|your facility)\M.{0,100}\m(above competitors|ahead of competitors|above your competitors|ahead of your competitors|show up first|appear first|rank first|top of|search results|search rankings|search visibility|online visibility)\M'
+    OR msg ~ '\m(your business|your brand|your website|your company|your facility)\M.{0,45}\m(should|could|will|can)\M.{0,35}\m(show up first|appear first|rank first|outrank competitors)\M';
+
   -- These are explicit commercial pitches, even if they mention senior care.
   explicit_pitch := msg ~ '\m(we specialize in|we help businesses|our agency|our team can|grow your business|businesses like yours|business like yours|top of search results|putting businesses|new customers|more customers|customer acquisition|generate customers|virtual assistant|virtual team|virtual teams|outsourcing|backing of businesses|synergy|reply yes|reply stop|respond yes|unsubscribe)\M'
     OR msg ~ '\m(we offer|i offer|we provide|i provide|we sell|our services)\M.{0,100}\m(seo|marketing|website|web design|funding|loan|customers|virtual|lead generation)\M';
@@ -225,7 +236,10 @@ BEGIN
   family_relationship := relationship_value IN ('parent', 'spouse', 'other relative');
   low_budget := budget_value ~ '^(under|below|less than)' OR budget_value ~ '^\$?3,?000( / mo| per month)?$';
 
-  IF explicit_pitch THEN
+  IF visibility_pitch THEN
+    NEW.lead_type := 'solicitation';
+    NEW.classification_reason := 'Marketing: message offers business/brand promotion or promises first-place search visibility';
+  ELSIF explicit_pitch THEN
     NEW.lead_type := 'solicitation';
     NEW.classification_reason := 'Marketing: explicit business pitch or reply/stop outreach in message'
       || CASE WHEN coalesce(cardinality(sales_matches), 0) > 0 THEN ': ' || array_to_string(sales_matches[1:5], ', ') ELSE '' END;
