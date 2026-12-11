@@ -132,11 +132,22 @@ INSERT INTO public.lead_classification_keywords (keyword, category) VALUES
   ('hosting', 'solicitation'),
   ('link building', 'solicitation'),
   ('virtual assistant', 'solicitation'),
-  ('payment processing', 'solicitation')
+  ('payment processing', 'solicitation'),
+  ('top of search results', 'solicitation'),
+  ('putting businesses', 'solicitation'),
+  ('new customers', 'solicitation'),
+  ('more customers', 'solicitation'),
+  ('businesses like yours', 'solicitation'),
+  ('business like yours', 'solicitation'),
+  ('synergy', 'solicitation'),
+  ('backing of businesses', 'solicitation'),
+  ('right person to talk', 'solicitation'),
+  ('book a call', 'solicitation'),
+  ('decision maker', 'solicitation')
 ON CONFLICT (keyword) DO NOTHING;
 
 COMMENT ON TABLE public.lead_classification_keywords IS
-  'Edit keyword and category rows to tune automatic lead classification. Care matches always win over solicitation matches.';
+  'Edit keyword and category rows to tune classification. Care language in the message is strongest; otherwise a solicitation in the message overrides care-related dropdown fields.';
 
 -- 3) One classifier used by inserts, permitted auto updates, and the backfill
 CREATE OR REPLACE FUNCTION public.classify_lead()
@@ -146,10 +157,12 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  normalized_text text;
+  normalized_context text;
   normalized_message text;
-  care_matches text[];
-  solicitation_matches text[];
+  care_message_matches text[];
+  care_context_matches text[];
+  solicitation_message_matches text[];
+  solicitation_context_matches text[];
 BEGIN
   -- A person's manual classification is locked against every automatic rule.
   IF NEW.classified_by = 'manual' THEN
@@ -158,13 +171,14 @@ BEGIN
 
   NEW.classified_by := 'auto';
 
-  -- Include every family-supplied text field. company_name and business_name
-  -- are read defensively so this also works if either column is added later.
-  normalized_text := regexp_replace(
+  -- Keep the family's actual message separate from dropdowns and other form
+  -- fields. A marketer can select "Assisted Living"; that must not turn a
+  -- clear written solicitation into a family inquiry.
+  normalized_message := regexp_replace(lower(coalesce(NEW.message, '')), '[^a-z0-9]+', ' ', 'g');
+  normalized_context := regexp_replace(
     lower(concat_ws(' ',
       NEW.full_name,
       NEW.email,
-      NEW.message,
       NEW.relationship,
       NEW.care_type,
       NEW.move_in_timeline,
@@ -177,36 +191,67 @@ BEGIN
     )),
     '[^a-z0-9]+', ' ', 'g'
   );
-  normalized_message := regexp_replace(lower(coalesce(NEW.message, '')), '[^a-z0-9]+', ' ', 'g');
 
   SELECT array_agg(k.keyword ORDER BY k.keyword)
-    INTO care_matches
+    INTO care_message_matches
   FROM public.lead_classification_keywords AS k
   WHERE k.category = 'care'
     AND strpos(
-      ' ' || normalized_text || ' ',
+      ' ' || normalized_message || ' ',
       ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
     ) > 0;
 
   SELECT array_agg(k.keyword ORDER BY k.keyword)
-    INTO solicitation_matches
+    INTO solicitation_message_matches
   FROM public.lead_classification_keywords AS k
   WHERE k.category = 'solicitation'
     AND strpos(
-      ' ' || normalized_text || ' ',
+      ' ' || normalized_message || ' ',
       ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
     ) > 0;
 
-  -- Care always wins, even when marketing language is also present.
-  IF coalesce(array_length(care_matches, 1), 0) > 0 THEN
+  -- Genuine care language written in the message remains the strongest signal.
+  IF coalesce(array_length(care_message_matches, 1), 0) > 0 THEN
     NEW.lead_type := 'real_lead';
-    NEW.classification_reason := 'Matched care: ' || array_to_string(care_matches[1:5], ', ');
-  ELSIF coalesce(array_length(solicitation_matches, 1), 0) > 0 THEN
+    NEW.classification_reason := 'Matched care in message: ' || array_to_string(care_message_matches[1:5], ', ');
+    RETURN NEW;
+  END IF;
+
+  -- A clear solicitation in the message overrides care-related dropdowns.
+  IF coalesce(array_length(solicitation_message_matches, 1), 0) > 0 THEN
     NEW.lead_type := 'solicitation';
-    NEW.classification_reason := 'Matched solicitation: ' || array_to_string(solicitation_matches[1:5], ', ');
+    NEW.classification_reason := 'Matched solicitation in message: ' || array_to_string(solicitation_message_matches[1:5], ', ');
+    RETURN NEW;
+  END IF;
+
+  SELECT array_agg(k.keyword ORDER BY k.keyword)
+    INTO care_context_matches
+  FROM public.lead_classification_keywords AS k
+  WHERE k.category = 'care'
+    AND strpos(
+      ' ' || normalized_context || ' ',
+      ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
+    ) > 0;
+
+  SELECT array_agg(k.keyword ORDER BY k.keyword)
+    INTO solicitation_context_matches
+  FROM public.lead_classification_keywords AS k
+  WHERE k.category = 'solicitation'
+    AND strpos(
+      ' ' || normalized_context || ' ',
+      ' ' || regexp_replace(lower(k.keyword), '[^a-z0-9]+', ' ', 'g') || ' '
+    ) > 0;
+
+  -- Marketing evidence in the submission details also beats a dropdown value.
+  IF coalesce(array_length(solicitation_context_matches, 1), 0) > 0 THEN
+    NEW.lead_type := 'solicitation';
+    NEW.classification_reason := 'Matched solicitation in submission details: ' || array_to_string(solicitation_context_matches[1:5], ', ');
   ELSE
     NEW.lead_type := 'needs_review';
-    IF length(trim(normalized_message)) < 12 THEN
+    IF coalesce(array_length(care_context_matches, 1), 0) > 0 THEN
+      -- A care dropdown by itself is never enough to call a lead real.
+      NEW.classification_reason := 'Needs review: care-related form fields matched: ' || array_to_string(care_context_matches[1:5], ', ') || '; the message had no care or solicitation keywords';
+    ELSIF length(trim(normalized_message)) < 12 THEN
       NEW.classification_reason := 'Needs review: empty or very short message, with no keyword match';
     ELSE
       NEW.classification_reason := 'Needs review: no care or solicitation keywords matched';

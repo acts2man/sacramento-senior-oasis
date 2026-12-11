@@ -74,11 +74,37 @@ testWithDatabase('a strong care signal wins even when solicitation words are als
   assert.equal(result.by, 'auto');
 });
 
+testWithDatabase('a search-ranking pitch is marketing even when Assisted Living is selected', () => {
+  const result = row(`INSERT INTO leads (full_name, email, phone, relationship, care_type, move_in_timeline, budget_range, message) VALUES
+    ('Patrick Donovan', 'patrick.donovan@jmailservice.com', '8054002077', 'Self', 'Assisted Living', 'Immediately', 'Under $3,000 / mo',
+     'We specialize in putting businesses like yours right at the top of search results. Setup is fast and effortless. Is this something you''d like to explore?')
+    RETURNING json_build_object('type', lead_type, 'reason', classification_reason)::text`);
+  assert.equal(result.type, 'solicitation');
+  assert.match(result.reason, /we specialize in|putting businesses|top of search results/i);
+});
+
+testWithDatabase('a business-partnership pitch is marketing even when care dropdowns are selected', () => {
+  const result = row(`INSERT INTO leads (full_name, email, phone, relationship, care_type, move_in_timeline, budget_range, message) VALUES
+    ('Alexander Cruz', 'alexander.t.cruz@team.briershaw.co', '6075759056', 'Other relative', 'Assisted Living', 'Immediately', 'Under $3,000 / mo',
+     'Hey, quick question - are you guys still taking on new customers? My partner thought of a good idea where we might have a lot of synergy. There is a private group that is opening up some of their regulations to help with some backing of businesses like yours. Who''s the right person to talk to about it? Talk soon, Alexander — Grove Capital')
+    RETURNING json_build_object('type', lead_type, 'reason', classification_reason)::text`);
+  assert.equal(result.type, 'solicitation');
+  assert.match(result.reason, /new customers|synergy|backing of businesses/i);
+});
+
 testWithDatabase('solicitation signals without care signals are moved to marketing', () => {
   const result = row(`INSERT INTO leads (full_name, email, phone, message) VALUES
     ('Agency Pitch', 'agency@example.com', '9165550111', 'Our agency can grow your business with backlinks and a free audit') RETURNING json_build_object('type', lead_type, 'reason', classification_reason)::text`);
   assert.equal(result.type, 'solicitation');
   assert.match(result.reason, /backlinks|free audit|grow your business/i);
+});
+
+testWithDatabase('a care dropdown alone is never enough to mark a lead as real', () => {
+  const result = row(`INSERT INTO leads (full_name, email, phone, care_type, message) VALUES
+    ('Unclear Sender', 'sender@example.com', '9165550118', 'Assisted Living', 'I have something to discuss with your team.')
+    RETURNING json_build_object('type', lead_type, 'reason', classification_reason)::text`);
+  assert.equal(result.type, 'needs_review');
+  assert.match(result.reason, /care-related form fields/i);
 });
 
 testWithDatabase('an empty or very short message without keyword matches needs review', () => {
