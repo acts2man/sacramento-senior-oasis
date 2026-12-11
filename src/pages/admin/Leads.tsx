@@ -56,6 +56,14 @@ const FILTERS: Array<{ value: LeadFilter; label: string }> = [
   { value: "needs_review", label: "Needs Review" },
 ];
 
+const CLASSIFICATION_SETUP_MESSAGE = "Lead sorting needs its one-time database setup. Run docs/external-supabase-lead-classification.sql in your separate database's SQL Editor, then reload this page. No classification change was saved.";
+
+function classificationErrorMessage(message: string) {
+  const mentionsClassificationColumn = /classification_reason|classified_by|lead_type/i.test(message);
+  const isMissingColumn = /schema cache|column.*does not exist|does not exist.*column/i.test(message);
+  return mentionsClassificationColumn && isMissingColumn ? CLASSIFICATION_SETUP_MESSAGE : message;
+}
+
 export default function Leads() {
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [search, setSearch] = useState("");
@@ -64,6 +72,7 @@ export default function Leads() {
   const [sortDesc, setSortDesc] = useState(true);
   const [selected, setSelected] = useState<Lead | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [classificationSetupNeeded, setClassificationSetupNeeded] = useState(false);
 
   const load = async () => {
     const { data, error } = await supabase
@@ -71,7 +80,14 @@ export default function Leads() {
       .select("*")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
-    setLeads(((data as Lead[]) ?? []).map((lead) => ({
+    const rows = (data as Lead[]) ?? [];
+    const firstRow = rows[0] as Record<string, unknown> | undefined;
+    setClassificationSetupNeeded(Boolean(firstRow && (
+      !("lead_type" in firstRow) ||
+      !("classified_by" in firstRow) ||
+      !("classification_reason" in firstRow)
+    )));
+    setLeads(rows.map((lead) => ({
       ...lead,
       lead_type: lead.lead_type ?? "needs_review",
       classified_by: lead.classified_by ?? "auto",
@@ -129,7 +145,10 @@ export default function Leads() {
 
     if (error) {
       updateLocalLead(lead);
-      toast.error(error.message);
+      if (classificationErrorMessage(error.message) === CLASSIFICATION_SETUP_MESSAGE) {
+        setClassificationSetupNeeded(true);
+      }
+      toast.error(classificationErrorMessage(error.message), { duration: 12000 });
       return null;
     }
     const saved = { ...optimistic, ...(data as object) } as Lead;
@@ -182,7 +201,10 @@ export default function Leads() {
       .select();
     if (error) {
       setLeads(previous);
-      toast.error(error.message);
+      if (classificationErrorMessage(error.message) === CLASSIFICATION_SETUP_MESSAGE) {
+        setClassificationSetupNeeded(true);
+      }
+      toast.error(classificationErrorMessage(error.message), { duration: 12000 });
       return;
     }
     const savedRows = (data as Lead[]) ?? [];
@@ -220,6 +242,15 @@ export default function Leads() {
           <h1 className="text-2xl font-serif text-white">Leads</h1>
           <p className="text-sm text-neutral-400">Real family inquiries stay in Main. Marketing is sorted separately, never deleted.</p>
         </div>
+
+        {classificationSetupNeeded && (
+          <div role="alert" className="rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 py-3">
+            <p className="font-medium text-amber-200">Lead sorting needs one-time database setup</p>
+            <p className="mt-1 text-sm leading-relaxed text-neutral-300">
+              Run <code className="rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-amber-100">docs/external-supabase-lead-classification.sql</code> in your separate database's SQL Editor, then reload this page. Your leads are safe, but classification changes cannot be saved until this is done.
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Lead type">
           {FILTERS.map((filter) => (
