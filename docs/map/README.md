@@ -87,11 +87,11 @@ is documentation only. Each needs its own change.
    "Anyone can submit a lead" has `WITH CHECK (true)`. The repo's
    `drizzle/migrations/0000_restrict_public_lead_submissions.sql` (status must be
    `new`, no `assigned_to`, no `internal_notes`) has not been applied here.
-6. **Brand name conflict.** `CLAUDE.md` says the brand is **Sacramento ElderCare
-   Directory**; the code (`BRAND_NAME`), `index.html`, `README.md`, emails and schema all
-   say **Sacramento Assisted Living Directory**. Google has indexed several variants.
-   Troy needs to pick one; then it is a one-line change in `src/lib/constants.ts` plus
-   `index.html`, the edge-function email copy and the docs.
+6. **Brand name — resolved 2026-12-16.** Troy confirmed the brand is **Sacramento
+   Assisted Living Directory**, which is what the code (`BRAND_NAME`), `index.html`,
+   emails and schema already use. `CLAUDE.md` said "Sacramento ElderCare Directory"
+   and was corrected. Google has still indexed older variants; keep every surface on
+   the one name so they consolidate.
 7. **Every URL serves the same pre-JS HTML** (SPA, no prerendering). Titles, meta,
    JSON-LD and links exist only after JavaScript runs. Scoped in
    `docs/prerendering-scope.md`; still the single biggest technical SEO limit.

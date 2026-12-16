@@ -7,7 +7,7 @@
 | Role | Top of funnel. Ranks in Google, captures family inquiries | Fulfilment. Advisors call families, assess, match, arrange tours, collect referral fees |
 | Business model | Free for families; no ads | Free for families; communities pay a referral fee under a signed agreement |
 | People | — | Placement specialists Mike Her and Jose Aranda handle follow-up calls |
-| Brand | `BRAND_NAME` in `src/lib/constants.ts` (see README finding 6) | Navy #16313B, teal #12807C, brass #B0894F, paper #F7F4EE, sand #ECE4D6, gray #5E7077; Fraunces + Montserrat |
+| Brand | Sacramento Assisted Living Directory (`BRAND_NAME` in `src/lib/constants.ts`) | Navy #16313B, teal #12807C, brass #B0894F, paper #F7F4EE, sand #ECE4D6, gray #5E7077; Fraunces + Montserrat |
 | Code | this repo | `acts2man/keystone-placement-advisors` (Lovable project "Keystone Placement Advisors", id `dab308c8-…`) |
 | Stack | Vite SPA, Netlify | TanStack Start (React SSR + server functions), Netlify (`publish = dist/client`), Lovable |
 | Database | `egkijquraggcubnhwfho` (anon key in browser) | same project, via `EXTERNAL_SUPABASE_URL` + service role key on the server |

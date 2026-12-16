@@ -144,7 +144,7 @@ Specific rules:
    Heights, Carmichael, Folsom) with local, sourced content.
 7. Cost-of-care page once a cited Genworth/CareScout figure is wired into
    `SACRAMENTO_REGIONAL_COST`.
-8. Resolve the brand name (README finding 6) and make Google see one name everywhere.
+8. Make Google see one brand name everywhere: **Sacramento Assisted Living Directory** (confirmed 2026-12-16). Check GBP, social profiles and citations use it too.
 9. Local link building per §7.
 
 ## 9. New-page checklist (copy into the PR)
