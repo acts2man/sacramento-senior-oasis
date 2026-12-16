@@ -57,6 +57,7 @@ This is an SEO-driven directory. Every architectural decision must be evaluated 
 
 ## When you're unsure
 
+- Read `docs/map/README.md` first: the system map of this repo, the shared Supabase project, Keystone Placement Advisors, the lead flow, and the SEO rules (meta, schema, keywords, internal links, backlinks). Update it in the same PR when you change any of those.
 - Read `PROJECT.md` for deeper context.
 - Look at the relevant data file in `/data/` for facility/city info.
 - If something feels ambiguous, ask a focused question rather than guessing.
