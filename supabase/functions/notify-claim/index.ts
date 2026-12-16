@@ -20,6 +20,68 @@ const FROM_EMAIL =
 
 const SITE_URL = "https://sacramentoelderlycare.com";
 
+// ---------------------------------------------------------------------------
+// Trust the database, not the browser.
+//
+// This function is public: the site's forms call it without a login. So it
+// never emails what the request body says. It takes only the row id, then in
+// one atomic UPDATE (service role) marks the saved row as notified, and only
+// if the row exists, was created in the last 15 minutes, and has not been
+// notified yet. The emails are built from the row that comes back.
+//
+// That means a made-up name or email address sends nothing, and a repeated
+// call for the same row (a browser retry, a double click) sends nothing.
+// ---------------------------------------------------------------------------
+const NOTIFY_WINDOW_MS = 15 * 60 * 1000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function serviceKey(): string | null {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  // Newer projects expose secret keys as JSON: {"default": "sb_secret_..."}.
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (!raw) return null;
+  try {
+    const keys = JSON.parse(raw) as Record<string, string>;
+    return keys.default ?? Object.values(keys)[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Mark the row notified and return it, or null if it must not be emailed. */
+async function claimRowForNotify<T>(table: string, id: unknown): Promise<T | null> {
+  if (typeof id !== "string" || !UUID_RE.test(id)) return null;
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = serviceKey();
+  if (!url || !key) {
+    console.error(`${table}: SUPABASE_URL or service key missing; cannot verify row`);
+    return null;
+  }
+  const since = new Date(Date.now() - NOTIFY_WINDOW_MS).toISOString();
+  const qs =
+    `id=eq.${id}&notified_at=is.null&created_at=gte.${encodeURIComponent(since)}`;
+  const headers: Record<string, string> = {
+    apikey: key,
+    "Content-Type": "application/json",
+    Prefer: "return=representation",
+  };
+  // Legacy service_role keys are JWTs and go in Authorization too; the newer
+  // sb_secret_ keys are sent as apikey only.
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  const res = await fetch(`${url}/rest/v1/${table}?${qs}`, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify({ notified_at: new Date().toISOString() }),
+  });
+  if (!res.ok) {
+    console.error(`${table}: notify claim failed`, res.status, await res.text().catch(() => ""));
+    return null;
+  }
+  const rows = (await res.json()) as T[];
+  return rows[0] ?? null;
+}
+
 interface ClaimPayload {
   id?: string;
   full_name: string;
@@ -120,6 +182,7 @@ async function sendEmail(opts: {
   subject: string;
   html: string;
   replyTo?: string;
+  idempotencyKey?: string;
 }): Promise<{ ok: boolean; status: number; body?: unknown }> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey) {
@@ -131,6 +194,7 @@ async function sendEmail(opts: {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
+      ...(opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: FROM_EMAIL,
@@ -151,11 +215,13 @@ async function notify(claim: ClaimPayload) {
     subject: `New listing claim request: ${claim.community_name}`,
     html: teamHtml(claim),
     replyTo: claim.email,
+    idempotencyKey: `claim-${claim.id}-team`,
   });
   const claimantResult = await sendEmail({
     to: [claim.email],
     subject: "We received your listing claim — Sacramento Assisted Living Directory",
     html: claimantHtml(claim),
+    idempotencyKey: `claim-${claim.id}-claimant`,
   });
   return { team: teamResult, claimant: claimantResult };
 }
@@ -165,10 +231,12 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
   try {
-    const claim = (await req.json()) as ClaimPayload;
-    if (!claim?.full_name || !claim?.email || !claim?.phone || !claim?.community_name) {
-      return new Response(JSON.stringify({ error: "Missing required fields" }), {
-        status: 400,
+    const body = (await req.json().catch(() => null)) as { id?: unknown } | null;
+    const claim = await claimRowForNotify<ClaimPayload>("claim_requests", body?.id);
+    if (!claim) {
+      console.log("notify-claim: nothing to send for", body?.id);
+      return new Response(JSON.stringify({ ok: true, skipped: "not-eligible" }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
