@@ -266,7 +266,6 @@ async function forwardToPlacement(l: LeadPayload): Promise<number | null> {
 }
 
 Deno.serve(async (req) => {
-  console.log("notify-lead INVOKED", { ts: new Date().toISOString(), hasPlacementUrl: !!Deno.env.get("PLACEMENT_INGEST_URL"), hasIngestSecret: !!Deno.env.get("INGEST_SECRET") });
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -287,12 +286,15 @@ Deno.serve(async (req) => {
     }
 
     const result = await notify(lead);
-    // Additive, best-effort forward to the placement agency intake. Self-
-    // contained try/catch inside — it never throws, so it cannot affect the
-    // response, the emails above, or the client's success state.
-    console.log("notify-lead: about to forward to placement");
-    const status = await forwardToPlacement(lead);
-    console.log("notify-lead: forward finished", { status });
+    // The directory and Keystone now share one Supabase project and one
+    // `leads` table, so the lead row the browser just inserted is already
+    // visible in Keystone's admin. Forwarding it to Keystone's ingest endpoint
+    // would create a second, duplicate row. The forward stays available only
+    // behind an explicit opt-in flag (e.g. if the two ever split databases).
+    if (Deno.env.get("FORWARD_TO_PLACEMENT") === "true") {
+      const status = await forwardToPlacement(lead);
+      console.log("notify-lead: forward finished", { status });
+    }
     return new Response(JSON.stringify({ ok: true, result }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
