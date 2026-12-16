@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
 import { Search, MapPin, ShieldCheck } from 'lucide-react';
 import { locations } from '../../data/locations';
@@ -21,9 +21,6 @@ const CARE_TYPE_OPTIONS = [
   { value: 'assisted_living', label: 'Assisted Living', route: '/assisted-living' },
   { value: 'memory_care', label: 'Memory Care', route: '/memory-care' },
   { value: 'board_and_care', label: 'Board & Care Home (RCFE)', route: '/locations' },
-  { value: 'independent_living', label: 'Independent Living', route: '/locations' },
-  { value: 'skilled_nursing', label: 'Skilled Nursing', route: '/locations' },
-  { value: 'respite_care', label: 'Respite Care', route: '/locations' },
 ] as const;
 
 interface ChipLink {
@@ -35,13 +32,15 @@ interface ChipLink {
 const QUICK_CHIPS: ChipLink[] = [
   { label: 'Assisted Living', href: '/assisted-living' },
   { label: 'Memory Care', href: '/memory-care' },
-  { label: 'Board & Care Homes', href: '/locations', todo: true },
-  { label: 'Accepts Medi-Cal', href: '/locations', todo: true },
-  { label: 'Pet-Friendly', href: '/locations', todo: true },
-  { label: 'Spanish-speaking', href: '/locations', todo: true },
+  { label: 'Board & Care Homes', href: '/locations?care_type=board_and_care' },
+  // No listing data on Medi-Cal, pets or languages yet, so these chips used to
+  // open the full unfiltered list. Medi-Cal now opens the guide that explains
+  // how it works; add filter chips back once the listings carry that data.
+  { label: 'Medi-Cal and assisted living', href: '/resources/medi-cal-and-assisted-living' },
 ];
 
 const HeroHome = () => {
+  const navigate = useNavigate();
   const [careType, setCareType] = useState<string>('');
   const [locationQuery, setLocationQuery] = useState<string>('');
   // Dual <video> elements ping-pong so the next clip is preloaded and ready
@@ -74,12 +73,21 @@ const HeroHome = () => {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const selected = CARE_TYPE_OPTIONS.find(o => o.value === careType);
-    const target = selected?.route ?? '/locations';
-    const params = new URLSearchParams();
-    if (locationQuery.trim()) params.set('search', locationQuery.trim());
-    if (selected && selected.route === '/locations') params.set('care_type', selected.value);
-    const qs = params.toString();
-    window.location.href = qs ? `${target}?${qs}` : target;
+    const query = locationQuery.trim();
+    // With a city or ZIP typed, always go to the searchable directory with the
+    // care type as a filter. The /assisted-living and /memory-care hub pages
+    // ignore query strings, so sending the search there silently dropped it.
+    if (query) {
+      const params = new URLSearchParams({ search: query });
+      if (selected) params.set('care_type', selected.value);
+      navigate(`/locations?${params.toString()}`);
+      return;
+    }
+    if (selected && selected.route !== '/locations') {
+      navigate(selected.route);
+      return;
+    }
+    navigate(selected ? `/locations?care_type=${selected.value}` : '/locations');
   };
 
   return (
