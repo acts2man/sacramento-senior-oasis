@@ -842,26 +842,24 @@ function main() {
 
   // 6. Determine new cities to add to cities.ts AUTOGEN block.
   const existingCitySlugs = extractExistingCitySlugs(fs.readFileSync(CITIES_TS, 'utf8'));
-  const PLACER_CITIES = new Set(['Roseville', 'Rocklin', 'Auburn', 'Lincoln', 'Loomis', 'Colfax']);
-  const SACRAMENTO_CITIES = new Set([
-    'Sacramento', 'Elk Grove', 'Carmichael', 'Citrus Heights', 'Fair Oaks',
-    'Orangevale', 'Antelope', 'Rancho Cordova', 'North Highlands', 'Elverta',
-    'Galt', 'Folsom', 'Rio Linda', 'Gold River', 'Wilton', 'East Sacramento',
-  ]);
-
+  // County for a new city record comes from the CCLD county_name of its
+  // facilities (majority vote), so Placer, El Dorado and Yolo cities are
+  // labeled correctly instead of defaulting to Sacramento.
   const importedByCity = {};
+  const countyVotes = {};
   for (const f of finalImported) {
     importedByCity[f.city] = (importedByCity[f.city] || 0) + 1;
+    if (f.county) {
+      countyVotes[f.city] = countyVotes[f.city] || {};
+      countyVotes[f.city][f.county] = (countyVotes[f.city][f.county] || 0) + 1;
+    }
   }
   const newCities = [];
   for (const cityName of Object.keys(importedByCity).sort()) {
     const slug = slugify(cityName);
     if (existingCitySlugs.has(slug)) continue;
-    const county = PLACER_CITIES.has(cityName)
-      ? 'Placer'
-      : SACRAMENTO_CITIES.has(cityName)
-        ? 'Sacramento'
-        : 'Sacramento'; // CSV scope is Sacramento+Placer; fallback to Sacramento.
+    const votes = Object.entries(countyVotes[cityName] || {}).sort((a, b) => b[1] - a[1]);
+    const county = votes.length ? votes[0][0] : 'Sacramento';
     newCities.push({ slug, name: cityName, county, count: importedByCity[cityName] });
   }
 
