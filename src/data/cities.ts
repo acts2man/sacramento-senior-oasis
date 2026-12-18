@@ -158,6 +158,22 @@ export const CITIES: City[] = [
     nearbyHospitals: [],
   },
   {
+    name: 'Cameron Park',
+    slug: 'cameron-park',
+    county: 'El Dorado',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Cameron Park.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Camino',
+    slug: 'camino',
+    county: 'El Dorado',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Camino.
+    nearbyHospitals: [],
+  },
+  {
     name: 'Elverta',
     slug: 'elverta',
     county: 'Sacramento',
@@ -182,6 +198,30 @@ export const CITIES: City[] = [
     nearbyHospitals: [],
   },
   {
+    name: 'Granite Bay',
+    slug: 'granite-bay',
+    county: 'Placer',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Granite Bay.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Loomis',
+    slug: 'loomis',
+    county: 'Placer',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Loomis.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Meadow Vista',
+    slug: 'meadow-vista',
+    county: 'Placer',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Meadow Vista.
+    nearbyHospitals: [],
+  },
+  {
     name: 'North Highlands',
     slug: 'north-highlands',
     county: 'Sacramento',
@@ -195,6 +235,22 @@ export const CITIES: City[] = [
     county: 'Sacramento',
     description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
     // TODO: replace with specific hospital names confirmed for Orangevale.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Penryn',
+    slug: 'penryn',
+    county: 'Placer',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Penryn.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Placerville',
+    slug: 'placerville',
+    county: 'El Dorado',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Placerville.
     nearbyHospitals: [],
   },
   {
@@ -219,6 +275,14 @@ export const CITIES: City[] = [
     county: 'Sacramento',
     description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
     // TODO: replace with specific hospital names confirmed for Wilton.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Woodland',
+    slug: 'woodland',
+    county: 'Yolo',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Woodland.
     nearbyHospitals: [],
   },
   // === END AUTOGEN CITIES ===
