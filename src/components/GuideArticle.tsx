@@ -88,9 +88,12 @@ const GuideArticle = ({
   const canonical = `${SITE_URL}${path}`;
   const sectionLabel = SECTION_LABEL[section];
 
+  // There is no /guides or /resources index page yet, so the section crumb is
+  // shown as plain text and left out of the BreadcrumbList schema. Linking it
+  // sent families (and crawlers) to a "Location not found" page. When a
+  // section index page exists, link it here and add it back to the schema.
   const breadcrumbs = [
     { name: 'Home', url: '/' },
-    { name: sectionLabel, url: SECTION_PATH[section] },
     { name: h1, url: path },
   ];
 
@@ -124,11 +127,7 @@ const GuideArticle = ({
               <ol className="flex items-center flex-wrap gap-1">
                 <li><Link to="/" className="hover:text-teal-700">Home</Link></li>
                 <li aria-hidden="true"><ChevronRight size={14} className="text-neutral-400" /></li>
-                <li>
-                  <Link to={SECTION_PATH[section]} className="hover:text-teal-700">
-                    {sectionLabel}
-                  </Link>
-                </li>
+                <li>{sectionLabel}</li>
                 <li aria-hidden="true"><ChevronRight size={14} className="text-neutral-400" /></li>
                 <li className="text-neutral-800 font-medium line-clamp-1">{h1}</li>
               </ol>

@@ -20,38 +20,71 @@ const FROM_EMAIL =
 
 const SITE_URL = "https://sacramentoelderlycare.com";
 
-// The site's primary database. The public RPC returns only a boolean for an
-// unguessable lead UUID, so this function can honor the database trigger's
-// classification without granting public access to lead contents.
-const EXTERNAL_SUPABASE_URL = "https://egkijquraggcubnhwfho.supabase.co";
-const EXTERNAL_SUPABASE_ANON_KEY = "sb_publishable_F7Or6jzOKiOBEmIizzzIug_ZQph8u-g";
+// ---------------------------------------------------------------------------
+// Trust the database, not the browser.
+//
+// This function is public: the site's forms call it without a login. So it
+// never emails what the request body says. It takes only the row id, then in
+// one atomic UPDATE (service role) marks the saved row as notified, and only
+// if the row exists, was created in the last 15 minutes, and has not been
+// notified yet. The emails are built from the row that comes back.
+//
+// That means a made-up name or email address sends nothing, and a repeated
+// call for the same row (a browser retry, a double click) sends nothing.
+// ---------------------------------------------------------------------------
+const NOTIFY_WINDOW_MS = 15 * 60 * 1000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function shouldNotifyLead(leadId?: string): Promise<boolean> {
-  if (!leadId) return true;
+function serviceKey(): string | null {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  // Newer projects expose secret keys as JSON: {"default": "sb_secret_..."}.
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (!raw) return null;
   try {
-    const res = await fetch(`${EXTERNAL_SUPABASE_URL}/rest/v1/rpc/should_notify_lead`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": EXTERNAL_SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${EXTERNAL_SUPABASE_ANON_KEY}`,
-      },
-      body: JSON.stringify({ _lead_id: leadId }),
-    });
-    if (!res.ok) {
-      // Fail open: a setup or network problem must never silence a real family.
-      console.error("shouldNotifyLead check failed; sending alert", res.status);
-      return true;
-    }
-    return (await res.json()) !== false;
-  } catch (err) {
-    console.error("shouldNotifyLead check threw; sending alert", err);
-    return true;
+    const keys = JSON.parse(raw) as Record<string, string>;
+    return keys.default ?? Object.values(keys)[0] ?? null;
+  } catch {
+    return null;
   }
+}
+
+/** Mark the row notified and return it, or null if it must not be emailed. */
+async function claimRowForNotify<T>(table: string, id: unknown): Promise<T | null> {
+  if (typeof id !== "string" || !UUID_RE.test(id)) return null;
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = serviceKey();
+  if (!url || !key) {
+    console.error(`${table}: SUPABASE_URL or service key missing; cannot verify row`);
+    return null;
+  }
+  const since = new Date(Date.now() - NOTIFY_WINDOW_MS).toISOString();
+  const qs =
+    `id=eq.${id}&notified_at=is.null&created_at=gte.${encodeURIComponent(since)}`;
+  const headers: Record<string, string> = {
+    apikey: key,
+    "Content-Type": "application/json",
+    Prefer: "return=representation",
+  };
+  // Legacy service_role keys are JWTs and go in Authorization too; the newer
+  // sb_secret_ keys are sent as apikey only.
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  const res = await fetch(`${url}/rest/v1/${table}?${qs}`, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify({ notified_at: new Date().toISOString() }),
+  });
+  if (!res.ok) {
+    console.error(`${table}: notify claim failed`, res.status, await res.text().catch(() => ""));
+    return null;
+  }
+  const rows = (await res.json()) as T[];
+  return rows[0] ?? null;
 }
 
 interface LeadPayload {
   id?: string;
+  lead_type?: string | null;
   full_name: string;
   email: string;
   phone: string;
@@ -155,6 +188,7 @@ async function sendEmail(opts: {
   subject: string;
   html: string;
   replyTo?: string;
+  idempotencyKey?: string;
 }): Promise<{ ok: boolean; status: number; body?: unknown }> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey) {
@@ -166,6 +200,7 @@ async function sendEmail(opts: {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
+      ...(opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: FROM_EMAIL,
@@ -188,11 +223,13 @@ async function notify(lead: LeadPayload) {
     subject: `New lead: ${lead.full_name} — ${subjectCtx}`,
     html: teamHtml(lead),
     replyTo: lead.email,
+    idempotencyKey: `lead-${lead.id}-team`,
   });
   const familyResult = await sendEmail({
     to: [lead.email],
     subject: "We received your inquiry — Sacramento Assisted Living Directory",
     html: familyHtml(lead),
+    idempotencyKey: `lead-${lead.id}-family`,
   });
   // TODO(pingram): await sendSms(teamPhones(), `New lead: ${lead.full_name} — ${subjectCtx}`);
   return { team: teamResult, family: familyResult };
@@ -270,14 +307,24 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
   try {
-    const lead = (await req.json()) as LeadPayload;
-    if (!lead?.full_name || !lead?.email || !lead?.phone) {
-      return new Response(JSON.stringify({ error: "Missing required fields" }), {
-        status: 400,
+    const body = (await req.json().catch(() => null)) as
+      | { id?: unknown; source_url?: unknown }
+      | null;
+    const lead = await claimRowForNotify<LeadPayload>("leads", body?.id);
+    if (!lead) {
+      // Unknown id, too old, or already notified. Answer 200 so a browser
+      // retry is quiet, and send nothing.
+      console.log("notify-lead: nothing to send for", body?.id);
+      return new Response(JSON.stringify({ ok: true, skipped: "not-eligible" }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (!(await shouldNotifyLead(lead.id))) {
+    // The full page URL is not stored on the row; it is only used for the
+    // optional placement forward below, never in an email.
+    if (typeof body?.source_url === "string") lead.source_url = body.source_url.slice(0, 500);
+
+    if (lead.lead_type === "solicitation") {
       console.log("notify-lead: solicitation classified by database; notifications and placement forward skipped", lead.id);
       return new Response(JSON.stringify({ ok: true, skipped: "solicitation" }), {
         status: 200,

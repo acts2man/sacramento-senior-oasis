@@ -402,9 +402,13 @@ const CityListing = ({ mode }: CityListingProps) => {
 
   const faqEntries = buildFaqEntries(city, mode, count, priceMin, priceMax);
 
+  // /assisted-living is a real hub page; /board-and-care-homes is not (yet).
+  // Only link the care-type crumb, and only list it in the schema, when its
+  // hub page exists — otherwise it leads to a "Location not found" page.
+  const hasHubPage = mode === 'assisted_living';
   const breadcrumbs = [
     { name: 'Home', url: '/' },
-    { name: careWord, url: pathBase },
+    ...(hasHubPage ? [{ name: careWord, url: pathBase }] : []),
     { name: city.name, url: path },
   ];
 
@@ -437,7 +441,11 @@ const CityListing = ({ mode }: CityListingProps) => {
               <ol className="flex items-center flex-wrap gap-1">
                 <li><Link to="/" className="hover:text-teal-700">Home</Link></li>
                 <li aria-hidden="true"><ChevronRight size={14} className="text-neutral-400" /></li>
-                <li><Link to={pathBase} className="hover:text-teal-700">{careWord}</Link></li>
+                <li>
+                  {hasHubPage
+                    ? <Link to={pathBase} className="hover:text-teal-700">{careWord}</Link>
+                    : careWord}
+                </li>
                 <li aria-hidden="true"><ChevronRight size={14} className="text-neutral-400" /></li>
                 <li className="text-neutral-800 font-medium">{city.name}</li>
               </ol>

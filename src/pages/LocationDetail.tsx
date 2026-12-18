@@ -57,6 +57,7 @@ const LocationDetail = () => {
         <SEO
           title="Location not found"
           description="The requested senior living community could not be found. Browse our directory of Sacramento area senior living communities."
+          noindex
         />
         <Header />
         <main className="flex-grow bg-neutral-50 py-12">

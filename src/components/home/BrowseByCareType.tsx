@@ -36,10 +36,9 @@ const CARDS: CareCard[] = [
   },
   {
     icon: Home,
-    // TODO: /board-and-care listing route doesn't exist yet — link to /locations for now.
+    // No metro-wide board & care page yet: open the directory filtered to them.
     title: 'Board & Care Homes (RCFE) in Sacramento',
-    href: '/locations',
-    todo: true,
+    href: '/locations?care_type=board_and_care',
     blurb:
       'Small 6-bed residential care for the elderly with low staff-to-resident ratios. A Sacramento niche the national directories underserve.',
     count: counts.board_and_care,

@@ -1,49 +1,106 @@
 
-import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import LocationCard from '../components/LocationCard';
 import SearchBar from '../components/SearchBar';
 import SEO from '../components/SEO';
 import { locations, searchLocations } from '../data/locations';
-import type { Facility } from '../types/facility';
+import type { CareType, Facility } from '../types/facility';
 import { generatePageSEO } from '../utils/seoUtils';
 import { SITE_URL } from '../lib/constants';
 import { Filter, MapPin, SlidersHorizontal, X } from 'lucide-react';
 import JsonLd from '../components/JsonLd';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/schema';
 
+/**
+ * Care types a family can filter by. Only tags that real listings carry are
+ * offered: every listing is a licensed RCFE, so independent living and skilled
+ * nursing would always return the full list or nothing.
+ */
+const CARE_FILTERS: { value: CareType; label: string }[] = [
+  { value: 'assisted_living', label: 'Assisted Living' },
+  { value: 'memory_care', label: 'Memory Care' },
+  { value: 'board_and_care', label: 'Board & Care Home (6 beds or fewer)' },
+];
+const CARE_VALUES = new Set<string>(CARE_FILTERS.map(c => c.value));
+
+type SortKey = 'recommended' | 'price-low' | 'price-high' | 'name';
+const SORT_KEYS: SortKey[] = ['recommended', 'price-low', 'price-high', 'name'];
+
+const parseCareTypes = (raw: string | null): CareType[] =>
+  (raw ?? '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(s => CARE_VALUES.has(s)) as CareType[];
+
 const Locations = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [filteredLocations, setFilteredLocations] = useState<Facility[]>(locations);
-  const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  
-  // Initialize search query from URL if available
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const queryParam = params.get('search');
-    if (queryParam) {
-      setSearchQuery(queryParam);
-      setFilteredLocations(searchLocations(queryParam));
+
+  // The URL is the single source of truth for search, care type and sort, so
+  // the homepage search box, shared links and the back button all agree.
+  const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const searchQuery = params.get('search') ?? '';
+  const careTypes = useMemo(() => parseCareTypes(params.get('care_type')), [params]);
+  const sortParam = params.get('sort') as SortKey | null;
+  const sort: SortKey = sortParam && SORT_KEYS.includes(sortParam) ? sortParam : 'recommended';
+
+  // Draft selection inside the filter panel; applied on "Apply filters".
+  const [draftCareTypes, setDraftCareTypes] = useState<CareType[]>(careTypes);
+  useEffect(() => setDraftCareTypes(careTypes), [careTypes]);
+
+  const filteredLocations = useMemo(() => {
+    let list: Facility[] = searchQuery ? searchLocations(searchQuery) : locations;
+    if (careTypes.length) {
+      list = list.filter(f => careTypes.every(t => f.care_types.includes(t)));
     }
-  }, [location.search]);
-  
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    setFilteredLocations(searchLocations(query));
-    
-    // Update URL with search query
-    navigate(`/locations?search=${encodeURIComponent(query)}`);
+    if (sort === 'name') {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === 'price-low' || sort === 'price-high') {
+      // Only some listings publish a price. Priced listings come first, in the
+      // chosen order; the rest keep their usual order after them.
+      const dir = sort === 'price-low' ? 1 : -1;
+      list = [...list].sort((a, b) => {
+        const pa = a.price_range_low, pb = b.price_range_low;
+        const ha = Number.isFinite(pa), hb = Number.isFinite(pb);
+        if (ha && hb) return (pa! - pb!) * dir;
+        if (ha !== hb) return ha ? -1 : 1;
+        return 0;
+      });
+    }
+    return list;
+  }, [searchQuery, careTypes, sort]);
+
+  const updateParams = (changes: Record<string, string | null>) => {
+    const next = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) next.set(k, v); else next.delete(k);
+    }
+    const qs = next.toString();
+    navigate(qs ? `/locations?${qs}` : '/locations');
   };
-  
-  const clearSearch = () => {
-    setSearchQuery('');
-    setFilteredLocations(locations);
-    navigate('/locations');
+
+  const handleSearch = (query: string) => updateParams({ search: query });
+
+  const clearSearch = () => navigate('/locations');
+
+  const applyFilters = () => {
+    updateParams({ care_type: draftCareTypes.length ? draftCareTypes.join(',') : null });
+    setShowFilters(false);
   };
+
+  const clearFilters = () => {
+    setDraftCareTypes([]);
+    updateParams({ care_type: null });
+  };
+
+  const toggleDraftCare = (t: CareType) =>
+    setDraftCareTypes(prev => (prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t]));
+
+  const activeCareLabels = CARE_FILTERS.filter(c => careTypes.includes(c.value)).map(c => c.label);
 
   const seoData = generatePageSEO('locations');
   const dynamicDescription = searchQuery
@@ -104,7 +161,7 @@ const Locations = () => {
             </h1>
             <p className="text-xl text-white/90 mb-6">
               Explore our comprehensive directory of {locations.length} senior living communities across Sacramento. 
-              Find assisted living, memory care, and independent living options that meet your needs.
+              Find assisted living, memory care, and small board & care homes that meet your needs.
             </p>
             
             <div className="relative mb-6">
@@ -145,12 +202,16 @@ const Locations = () => {
                 {filteredLocations.length} Communities Available
               </h2>
               <p className="text-neutral-600 text-sm mt-1">
-                Compare costs, amenities, and care options across Sacramento
+                {activeCareLabels.length
+                  ? <>Showing: {activeCareLabels.join(' + ')} · <button type="button" onClick={clearFilters} className="underline hover:text-senior-blue">Clear filters</button></>
+                  : 'Compare costs, amenities, and care options across Sacramento'}
               </p>
             </div>
             
             <div className="flex space-x-4">
-              <button 
+              <button
+                type="button"
+                aria-expanded={showFilters}
                 onClick={() => setShowFilters(!showFilters)}
                 className="flex items-center px-4 py-2 border border-neutral-300 rounded-md bg-white hover:bg-neutral-50 transition-colors"
               >
@@ -159,14 +220,17 @@ const Locations = () => {
               </button>
               
               <div className="relative">
-                <select 
+                <label htmlFor="locations-sort" className="sr-only">Sort communities</label>
+                <select
+                  id="locations-sort"
                   className="appearance-none px-4 py-2 pr-8 border border-neutral-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-senior-blue"
-                  defaultValue="recommended"
+                  value={sort}
+                  onChange={(e) => updateParams({ sort: e.target.value === 'recommended' ? null : e.target.value })}
                 >
                   <option value="recommended">Recommended</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Highest Rated</option>
+                  <option value="name">Name: A to Z</option>
                 </select>
                 <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
                   <Filter size={16} className="text-neutral-500" />
@@ -188,79 +252,39 @@ const Locations = () => {
                 </button>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                  <h4 className="font-medium mb-2">Care Type</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Assisted Living
+              <fieldset>
+                <legend className="font-medium mb-2">Care type</legend>
+                <div className="space-y-2">
+                  {CARE_FILTERS.map(c => (
+                    <label key={c.value} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        className="rounded text-senior-blue mr-2"
+                        checked={draftCareTypes.includes(c.value)}
+                        onChange={() => toggleDraftCare(c.value)}
+                      />
+                      {c.label}
                     </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Memory Care
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Independent Living
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Skilled Nursing
-                    </label>
-                  </div>
+                  ))}
                 </div>
-                
-                <div>
-                  <h4 className="font-medium mb-2">Area</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Midtown Sacramento
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Carmichael
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Elk Grove
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Natomas
-                    </label>
-                  </div>
-                </div>
-                
-                <div>
-                  <h4 className="font-medium mb-2">Price Range</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      Under $3,000
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      $3,000 - $4,000
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      $4,000 - $5,000
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-senior-blue mr-2" />
-                      $5,000+
-                    </label>
-                  </div>
-                </div>
-              </div>
-              
+                <p className="mt-3 text-sm text-neutral-600">
+                  To narrow by city or ZIP code, use the search box above.
+                </p>
+              </fieldset>
+
               <div className="mt-6 flex justify-end space-x-4">
-                <button className="px-4 py-2 border border-neutral-300 rounded text-neutral-700 hover:bg-neutral-50 transition-colors">
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="px-4 py-2 border border-neutral-300 rounded text-neutral-700 hover:bg-neutral-50 transition-colors"
+                >
                   Clear All
                 </button>
-                <button className="px-4 py-2 bg-senior-blue text-white rounded hover:bg-senior-blue/90 transition-colors">
+                <button
+                  type="button"
+                  onClick={applyFilters}
+                  className="px-4 py-2 bg-senior-blue text-white rounded hover:bg-senior-blue/90 transition-colors"
+                >
                   Apply Filters
                 </button>
               </div>
@@ -280,15 +304,23 @@ const Locations = () => {
               </div>
               <h3 className="text-xl font-bold text-senior-slate mb-2">No Communities Found</h3>
               <p className="text-neutral-600 max-w-md mx-auto">
-                We couldn't find any communities matching your search criteria. 
-                Try adjusting your search terms or filters to see more options.
+                {activeCareLabels.length
+                  ? <>None of the listings that match your search are marked {activeCareLabels.join(' + ')} in our data yet. A free local advisor can check which homes nearby can meet your loved one's needs.</>
+                  : <>We couldn't find any communities matching your search. Try a different city, ZIP code or community name.</>}
               </p>
-              <button 
-                onClick={clearSearch}
-                className="mt-4 btn-primary"
-              >
-                View All Communities
-              </button>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                {activeCareLabels.length > 0 && (
+                  <button type="button" onClick={clearFilters} className="btn-primary">
+                    Show all care types
+                  </button>
+                )}
+                <Link to="/contact" className="btn-secondary">
+                  Talk to an advisor
+                </Link>
+                <button type="button" onClick={clearSearch} className="underline text-senior-blue self-center">
+                  View all communities
+                </button>
+              </div>
             </div>
           )}
 
@@ -312,8 +344,7 @@ const Locations = () => {
                 <ul className="space-y-2 text-neutral-600">
                   <li>• <strong>Memory Care</strong> - Specialized support for Alzheimer's and dementia</li>
                   <li>• <strong>Assisted Living</strong> - Help with daily activities while maintaining independence</li>
-                  <li>• <strong>Skilled Nursing</strong> - 24/7 medical care and supervision</li>
-                  <li>• <strong>Independent Living</strong> - Active lifestyle with optional support services</li>
+                  <li>• <strong>Board &amp; Care Homes</strong> - Small licensed homes, usually six residents or fewer</li>
                 </ul>
               </div>
             </div>
