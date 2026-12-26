@@ -36,7 +36,6 @@ const CITY_CENTRES: Record<string, [lat: number, lng: number]> = {
   penryn: [38.85, -121.17],
   placerville: [38.73, -120.8],
   'rio-linda': [38.69, -121.45],
-  tracy: [37.74, -121.43],
   wilton: [38.41, -121.27],
   woodland: [38.68, -121.77],
 };

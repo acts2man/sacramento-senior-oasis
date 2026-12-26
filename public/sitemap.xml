@@ -336,16 +336,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/assisted-living/tracy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/board-and-care-homes/tracy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/assisted-living/wilton</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -4872,11 +4862,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/young-at-heart-rcfe-no-5-inc-sacramento</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/serenity-care-homes-llc-tracy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

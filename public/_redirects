@@ -22,9 +22,13 @@
 /bella-villa                        /golden-heritage-senior-care-ii-sacramento  301
 /love-and-serenity-of-vintage-park  /sacramento-senior-living-iii-sacramento    301
 
-# Removed listing with no replacement page. A real 404 lets search engines drop
-# it; visitors still get the app's "Location not found" page.
-/love-and-serenity-iii  /index.html  404
+# Removed listings with no replacement page. A real 404 lets search engines drop
+# them; visitors still get the app's "Location not found" page. Tracy is outside
+# the coverage area, so its city pages went with its only home.
+/love-and-serenity-iii          /index.html  404
+/serenity-care-homes-llc-tracy  /index.html  404
+/assisted-living/tracy          /index.html  404
+/board-and-care-homes/tracy     /index.html  404
 
 # SPA fallback. Must stay last.
 /* /index.html 200
