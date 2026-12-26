@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * CDSS RCFE import — one-time / re-runnable build tool.
+ * CDSS RCFE import — re-runnable build tool. Refresh the roster first with
+ * scripts/refresh-roster.mjs.
  *
  * Reads `assisted-living-sacramento-area.csv` (CA Community Care Licensing
  * Division RCFE roster for the Sacramento + Placer regions), and writes:
@@ -102,6 +103,8 @@ const titleCaseName = (s) => {
   out = out.replace(/\bRcfe\b/g, 'RCFE');
   out = out.replace(/\bUsa\b/g, 'USA');
   out = out.replace(/\bAcc\b/g, 'ACC');
+  // "A1SENIOR" and "7184LUDLOW" lose their inner capital in titleCase.
+  out = out.replace(/(\d)(?!(?:st|nd|rd|th)\b)([a-z]{3,})/g, (_, d, w) => d + w[0].toUpperCase() + w.slice(1));
   return out;
 };
 
@@ -170,6 +173,15 @@ const EXCLUDED_LICENSES = new Set([
   // (2026-12-26). The roster files it under Sacramento County, but Tracy is in
   // San Joaquin County, outside the area this directory covers.
   '342701404',
+  // New licences (July-August 2025) at five homes whose hand-written pages still
+  // carry the previous operator's name: Abounding Love Home Care, II and III, and
+  // Love and Comfort and II. Held back so each building isn't listed twice. When
+  // the owner confirms the new names, rename the curated records and remove these.
+  '342701682', // Golden Residence Senior Care, 27 Tristan Cir
+  '342701686', // Golden Heritage Senior Care IV, 3801 Lake Terrace Dr
+  '342701690', // Golden Residence Senior Care II, 5105 Village Wood Dr
+  '342701578', // Loving Legacy Senior Care II, 6532 Rancho Grande Way
+  '342701574', // Golden Heritage Senior Care III, 320 Bowman Ave
 ]);
 
 const STOPWORDS = new Set([
@@ -681,12 +693,12 @@ function main() {
   const ci = (n) => header.indexOf(n);
   const data = rows.slice(1).filter((r) => r.length > 1);
 
-  // 1. Filter LICENSED + ON PROBATION, no closed_date, minus explicit exclusions.
+  // 1. Filter LICENSED + ON PROBATION, minus explicit exclusions. Status decides:
+  //    a few licensed homes carry a closed date left over from the previous owner.
   const inScope = data.filter((r) => {
     const status = r[ci('facility_status')];
-    const closed = r[ci('closed_date')];
     if (EXCLUDED_LICENSES.has(r[ci('facility_number')])) return false;
-    return (status === 'LICENSED' || status === 'ON PROBATION') && !closed;
+    return status === 'LICENSED' || status === 'ON PROBATION';
   });
 
   // 2. Curated summaries for dedupe.
@@ -794,9 +806,20 @@ function main() {
     }
   }
 
+  // The state sometimes shows two active licences for one home, usually while an
+  // ownership change settles. Same name and address: keep the newest licence.
+  const newestByHome = new Map();
+  for (const rec of importedRaw) {
+    const key = `${normNameKey(rec.facilityName)}|${normAddress(rec.streetAddress)}|${rec.zip}`;
+    const age = (x) => `${x.license_effective_date ?? ''}|${x.license_number}`;
+    const prev = newestByHome.get(key);
+    if (!prev || age(rec) > age(prev)) newestByHome.set(key, rec);
+  }
+  const uniqueHomes = [...newestByHome.values()];
+
   // 4. Stable, unique slug per imported facility.
   const usedIds = new Set(curatedSummaries.map((c) => c.id));
-  const finalImported = importedRaw.map((rec) => {
+  const finalImported = uniqueHomes.map((rec) => {
     const baseSlug = slugify(`${rec.facilityName}-${rec.city}`);
     let id = baseSlug;
     let n = 2;

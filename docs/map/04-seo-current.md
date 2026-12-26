@@ -78,7 +78,10 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   `src/lib/locationsParams.ts`.
 - Sitemap no longer emits `<lastmod>` (it was the build date on all URLs).
 - "License-verified" is not used as a claim about every listing: licences change after the roster
-  export. All 918 listings match a state licence record; 910 are marked current, 8 on probation.
+  export. The roster is the state's list of 2026-12-20: 999 listings, 992 with a matched licence.
+  Seven curated homes show no licence because the state closed theirs in 2025; five have a new
+  operator and name, held in `EXCLUDED_LICENSES` until Troy confirms. Refresh it every month or so
+  with `scripts/refresh-roster.mjs`, then add 301s for renamed homes and 404s for closed ones.
 - Two homes were renamed to their licensed names (Troy, 2026-12-26) and their old URLs 301 to the
   new ones: `bella-villa` and `love-and-serenity-of-vintage-park`. `love-and-serenity-iii` was
   removed and returns a 404. The one Tracy home (outside the area) and its city pages were removed

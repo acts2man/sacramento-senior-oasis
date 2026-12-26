@@ -24,7 +24,6 @@ const CITY_CENTRES: Record<string, [lat: number, lng: number]> = {
   lincoln: [38.89, -121.29],
   antelope: [38.71, -121.33],
   'cameron-park': [38.67, -120.99],
-  camino: [38.74, -120.67],
   elverta: [38.71, -121.46],
   galt: [38.25, -121.3],
   'gold-river': [38.63, -121.25],
@@ -37,6 +36,7 @@ const CITY_CENTRES: Record<string, [lat: number, lng: number]> = {
   placerville: [38.73, -120.8],
   'rio-linda': [38.69, -121.45],
   wilton: [38.41, -121.27],
+  winters: [38.52, -121.97],
   woodland: [38.68, -121.77],
 };
 
