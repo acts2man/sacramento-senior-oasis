@@ -129,5 +129,17 @@
 /vretchen-marie-care-citrus-heights                           /index.html  404
 /assisted-living/camino                                       /index.html  404
 
+# Homes whose licences closed in 2025 and now run under a new licence at the same
+# address. Each old page points to the home licensed there today.
+/abounding-love-home-care       /golden-residence-senior-care-sacramento     301
+/abounding-love-ii              /golden-heritage-senior-care-iv-elk-grove    301
+/abounding-love-iii             /golden-residence-senior-care-ii-sacramento  301
+/love-and-comfort-elderly-care  /loving-legacy-senior-care-ii-sacramento     301
+/love-and-comfort-ii            /golden-heritage-senior-care-iii-sacramento  301
+
+# Licences closed in 2025 with no new home under the same name at the address.
+/love-and-serenity-iii-of-elk-grove  /index.html  404
+/love-and-serenity-of-elk-grove-ii   /index.html  404
+
 # SPA fallback. Must stay last.
 /* /index.html 200

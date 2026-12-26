@@ -173,15 +173,6 @@ const EXCLUDED_LICENSES = new Set([
   // (2026-12-26). The roster files it under Sacramento County, but Tracy is in
   // San Joaquin County, outside the area this directory covers.
   '342701404',
-  // New licences (July-August 2025) at five homes whose hand-written pages still
-  // carry the previous operator's name: Abounding Love Home Care, II and III, and
-  // Love and Comfort and II. Held back so each building isn't listed twice. When
-  // the owner confirms the new names, rename the curated records and remove these.
-  '342701682', // Golden Residence Senior Care, 27 Tristan Cir
-  '342701686', // Golden Heritage Senior Care IV, 3801 Lake Terrace Dr
-  '342701690', // Golden Residence Senior Care II, 5105 Village Wood Dr
-  '342701578', // Loving Legacy Senior Care II, 6532 Rancho Grande Way
-  '342701574', // Golden Heritage Senior Care III, 320 Bowman Ave
 ]);
 
 const STOPWORDS = new Set([

@@ -80,7 +80,7 @@ assisted-living-sacramento-area.csv   (CCLD roster export, source of truth for l
         │  node scripts/import-cdss.mjs
         ▼
 src/data/imported.generated.ts        IMPORTED_FACILITIES (976) + LICENSE_ENRICHMENT   ← never hand-edit
-src/data/curated.ts                   CURATED_FACILITIES (24, hand-written, photos, 6 partners)
+src/data/curated.ts                   CURATED_FACILITIES (16, hand-written, photos, 3 partners)
         │
         ▼
 src/data/locations.ts                 locations = [...enrichedCurated, ...IMPORTED]  → 766
