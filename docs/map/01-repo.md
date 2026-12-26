@@ -131,9 +131,9 @@ Netlify `contact` form in `index.html` is no longer what the site submits to.
    relationship, care_type, move_in_timeline, budget_range, message,
    inquiry_for_community(+_id), inquiry_for_city, source_page, status `new`.
 3. DB trigger `classify_lead` sets `lead_type` (real_lead / solicitation / needs_review).
-4. Browser invokes edge function `notify-lead` → would check `should_notify_lead` RPC,
-   email the team + the family via Resend, then forward to Keystone's
-   `PLACEMENT_INGEST_URL` with `x-ingest-secret`. **Currently 404 — see README finding 1.**
+4. Browser invokes edge function `notify-lead`, which emails the team + the family via
+   Resend from the saved row, and starts the follow-up record. The thank-you message and
+   the email lead to `/next-steps/:leadId` (noindex). See [06-lead-followup.md](./06-lead-followup.md).
 5. Admin reads leads at `/admin/leads` (grouping: `src/lib/leadGrouping.mjs`, sorting:
    `src/lib/leadSorting.mjs`, realtime channel in `AdminLayout`).
 

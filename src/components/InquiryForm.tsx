@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -94,6 +94,8 @@ const InquiryForm = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  // Set only when the lead was really saved; the next-steps page needs it.
+  const [savedLeadId, setSavedLeadId] = useState<string | null>(null);
 
   const update = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -185,6 +187,7 @@ const InquiryForm = ({
     }
 
     setSubmitting(false);
+    setSavedLeadId(leadId);
     setSuccess(true);
   };
 
@@ -193,13 +196,35 @@ const InquiryForm = ({
       <div className="bg-white border border-teal-100 rounded-2xl shadow-sm p-6 md:p-8 text-center">
         <CheckCircle2 size={44} className="text-teal-600 mx-auto" aria-hidden="true" />
         <h3 className="mt-4 font-serif text-2xl font-bold text-neutral-800">
-          Thank you — your inquiry is in.
+          Thank you. We have your request.
         </h3>
-        <p className="mt-3 text-neutral-700 leading-relaxed">
-          A care advisor will reach out shortly. We'll review what your family needs
-          {communityName ? <> and {communityName}'s current availability</> : null}
-          {!communityName && city ? <> and {city} options</> : null}, then follow up by email or phone.
-        </p>
+        {savedLeadId ? (
+          <>
+            <p className="mt-3 text-neutral-700 leading-relaxed">
+              The best next step is a short phone call about what your family needs
+              {communityName ? <> and whether {communityName} may fit</> : null}.
+            </p>
+            <Link
+              to={`/next-steps/${savedLeadId}`}
+              className="mt-5 w-full inline-flex items-center justify-center bg-coral-700 hover:bg-coral-800 text-white font-semibold rounded-lg px-6 py-3 transition-colors"
+            >
+              Pick a time for a 15-minute call
+            </Link>
+            <p className="mt-4 text-neutral-700">
+              Have 2 minutes?{' '}
+              <Link to={`/next-steps/${savedLeadId}?step=questions`} className="text-teal-800 underline font-medium">
+                Tell us a little more
+              </Link>
+            </p>
+            <p className="mt-4 text-sm text-neutral-600">
+              You don't have to book. We'll still call you as soon as we can.
+            </p>
+          </>
+        ) : (
+          <p className="mt-3 text-neutral-700 leading-relaxed">
+            We'll call you as soon as we can.
+          </p>
+        )}
         <p className="mt-4 text-sm text-neutral-500">
           This service is free for families and we never sell your information.
         </p>

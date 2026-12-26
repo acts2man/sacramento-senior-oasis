@@ -6,19 +6,8 @@
 // without changing callers.
 
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-
-// Team recipients — keep care@ canonical; add the founder. Override via
-// LEAD_TEAM_EMAILS secret (comma-separated) without redeploy.
-const DEFAULT_TEAM_EMAILS = [
-  "care@sacramentoelderlycare.com",
-  "Troy@reputationguardians.net",
-];
-
-const FROM_EMAIL =
-  Deno.env.get("LEAD_FROM_EMAIL") ??
-  "Sacramento Assisted Living Directory <care@sacramentoelderlycare.com>";
-
-const SITE_URL = "https://sacramentoelderlycare.com";
+import { confirmationEmail, esc, SITE_URL } from "../_shared/familyEmails.ts";
+import { adminLeadUrl, rest, sendEmail, teamEmails, UUID_RE } from "../_shared/server.ts";
 
 // ---------------------------------------------------------------------------
 // Trust the database, not the browser.
@@ -33,57 +22,47 @@ const SITE_URL = "https://sacramentoelderlycare.com";
 // call for the same row (a browser retry, a double click) sends nothing.
 // ---------------------------------------------------------------------------
 const NOTIFY_WINDOW_MS = 15 * 60 * 1000;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function serviceKey(): string | null {
-  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (legacy) return legacy;
-  // Newer projects expose secret keys as JSON: {"default": "sb_secret_..."}.
-  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
-  if (!raw) return null;
+/** Mark the row notified and return it, or null if it must not be emailed. */
+async function claimLeadForNotify(id: unknown): Promise<LeadPayload | null> {
+  if (typeof id !== "string" || !UUID_RE.test(id)) return null;
+  const since = new Date(Date.now() - NOTIFY_WINDOW_MS).toISOString();
   try {
-    const keys = JSON.parse(raw) as Record<string, string>;
-    return keys.default ?? Object.values(keys)[0] ?? null;
-  } catch {
+    const rows = await rest<LeadPayload[]>(
+      `leads?id=eq.${id}&notified_at=is.null&created_at=gte.${encodeURIComponent(since)}`,
+      { method: "PATCH", body: { notified_at: new Date().toISOString() } },
+    );
+    return rows[0] ?? null;
+  } catch (err) {
+    console.error("notify claim failed", err);
     return null;
   }
 }
 
-/** Mark the row notified and return it, or null if it must not be emailed. */
-async function claimRowForNotify<T>(table: string, id: unknown): Promise<T | null> {
-  if (typeof id !== "string" || !UUID_RE.test(id)) return null;
-  const url = Deno.env.get("SUPABASE_URL");
-  const key = serviceKey();
-  if (!url || !key) {
-    console.error(`${table}: SUPABASE_URL or service key missing; cannot verify row`);
-    return null;
+/**
+ * Start the follow-up record for this lead and say whether call times are
+ * open. A failure here must not stop the emails, so it falls back to the
+ * confirmation without a booking button.
+ */
+async function startFollowup(leadId: string): Promise<boolean> {
+  try {
+    await rest("lead_followups?on_conflict=lead_id", {
+      method: "POST",
+      body: { lead_id: leadId },
+      prefer: "resolution=ignore-duplicates,return=minimal",
+    });
+    const [settings] = await rest<Array<{ booking_enabled: boolean }>>(
+      "directory_call_settings?select=booking_enabled",
+    );
+    return settings?.booking_enabled ?? false;
+  } catch (err) {
+    console.error("lead follow-up not started (non-fatal)", err);
+    return false;
   }
-  const since = new Date(Date.now() - NOTIFY_WINDOW_MS).toISOString();
-  const qs =
-    `id=eq.${id}&notified_at=is.null&created_at=gte.${encodeURIComponent(since)}`;
-  const headers: Record<string, string> = {
-    apikey: key,
-    "Content-Type": "application/json",
-    Prefer: "return=representation",
-  };
-  // Legacy service_role keys are JWTs and go in Authorization too; the newer
-  // sb_secret_ keys are sent as apikey only.
-  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
-  const res = await fetch(`${url}/rest/v1/${table}?${qs}`, {
-    method: "PATCH",
-    headers,
-    body: JSON.stringify({ notified_at: new Date().toISOString() }),
-  });
-  if (!res.ok) {
-    console.error(`${table}: notify claim failed`, res.status, await res.text().catch(() => ""));
-    return null;
-  }
-  const rows = (await res.json()) as T[];
-  return rows[0] ?? null;
 }
 
 interface LeadPayload {
-  id?: string;
+  id: string;
   lead_type?: string | null;
   full_name: string;
   email: string;
@@ -100,17 +79,6 @@ interface LeadPayload {
   source_url?: string | null;
   created_at?: string | null;
 }
-
-const esc = (s: string | null | undefined) =>
-  (s ?? "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
-  );
-
-const teamEmails = (): string[] => {
-  const raw = Deno.env.get("LEAD_TEAM_EMAILS");
-  if (!raw) return DEFAULT_TEAM_EMAILS;
-  return raw.split(",").map((s) => s.trim()).filter(Boolean);
-};
 
 const subjectContext = (l: LeadPayload) =>
   l.inquiry_for_community || l.inquiry_for_city || "General";
@@ -146,73 +114,11 @@ function teamHtml(l: LeadPayload): string {
     </div>
     <div style="padding:20px 24px;">
       <table style="width:100%;border-collapse:collapse;">${body}</table>
+      <p style="margin:18px 0 0;"><a href="${adminLeadUrl(l.id)}" style="color:#0d9488;font-weight:600;">Open this lead in the admin</a><br><span style="font-size:13px;color:#475569;">Once you've talked with them, set the status to Contacted. That stops the automatic follow-up emails.</span></p>
       ${l.message ? `<div style="margin-top:20px;padding:14px 16px;background:#f1f5f9;border-radius:8px;"><div style="font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Message</div><div style="color:#0f172a;font-size:14px;line-height:1.55;white-space:pre-wrap;">${esc(l.message)}</div></div>` : ""}
     </div>
   </div>
   </body></html>`;
-}
-
-function familyHtml(l: LeadPayload): string {
-  const ctx = l.inquiry_for_community
-    ? `your inquiry about <strong>${esc(l.inquiry_for_community)}</strong>`
-    : l.inquiry_for_city
-    ? `your inquiry about senior care in <strong>${esc(l.inquiry_for_city)}</strong>`
-    : `your inquiry`;
-
-  return `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f8fafc;padding:24px;color:#0f172a;">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-    <div style="background:#0d9488;color:#ffffff;padding:22px 28px;">
-      <div style="font-size:20px;font-weight:700;">Thank you, ${esc(l.full_name.split(" ")[0] || l.full_name)}</div>
-      <div style="opacity:.9;font-size:14px;margin-top:4px;">We received ${ctx}.</div>
-    </div>
-    <div style="padding:24px 28px;font-size:15px;line-height:1.6;">
-      <p style="margin:0 0 14px;">A local care advisor will reach out shortly to listen to what your loved one needs and shortlist communities that actually have availability.</p>
-      <p style="margin:0 0 14px;">A few things worth knowing:</p>
-      <ul style="margin:0 0 14px;padding-left:20px;color:#334155;">
-        <li style="margin-bottom:6px;"><strong>This service is free for families.</strong></li>
-        <li style="margin-bottom:6px;"><strong>Your information is never sold.</strong> It's shared only with our care advisors.</li>
-        <li style="margin-bottom:6px;">Every community we recommend is license-verified with the CA Department of Social Services.</li>
-      </ul>
-      <p style="margin:0 0 18px;">If anything changes or you'd like to add more detail, simply reply to this email.</p>
-      <a href="${SITE_URL}" style="display:inline-block;background:#0d9488;color:#ffffff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px;font-size:14px;">Back to Sacramento Assisted Living Directory</a>
-    </div>
-    <div style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;text-align:center;">
-      Sacramento Assisted Living Directory · <a href="${SITE_URL}" style="color:#0d9488;text-decoration:none;">sacramentoelderlycare.com</a>
-    </div>
-  </div>
-  </body></html>`;
-}
-
-async function sendEmail(opts: {
-  to: string[];
-  subject: string;
-  html: string;
-  replyTo?: string;
-  idempotencyKey?: string;
-}): Promise<{ ok: boolean; status: number; body?: unknown }> {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) {
-    console.error("RESEND_API_KEY not configured");
-    return { ok: false, status: 500, body: "no-api-key" };
-  }
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      ...(opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}),
-    },
-    body: JSON.stringify({
-      from: FROM_EMAIL,
-      to: opts.to,
-      subject: opts.subject,
-      html: opts.html,
-      reply_to: opts.replyTo,
-    }),
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) console.error("Resend error", res.status, body);
-  return { ok: res.ok, status: res.status, body };
 }
 
 /** Notify all channels. Today: email. Future: also SMS via Pingram. */
@@ -227,8 +133,7 @@ async function notify(lead: LeadPayload) {
   });
   const familyResult = await sendEmail({
     to: [lead.email],
-    subject: "We received your inquiry — Sacramento Assisted Living Directory",
-    html: familyHtml(lead),
+    ...confirmationEmail(lead, await startFollowup(lead.id)),
     idempotencyKey: `lead-${lead.id}-family`,
   });
   // TODO(pingram): await sendSms(teamPhones(), `New lead: ${lead.full_name} — ${subjectCtx}`);
@@ -310,7 +215,7 @@ Deno.serve(async (req) => {
     const body = (await req.json().catch(() => null)) as
       | { id?: unknown; source_url?: unknown }
       | null;
-    const lead = await claimRowForNotify<LeadPayload>("leads", body?.id);
+    const lead = await claimLeadForNotify(body?.id);
     if (!lead) {
       // Unknown id, too old, or already notified. Answer 200 so a browser
       // retry is quiet, and send nothing.

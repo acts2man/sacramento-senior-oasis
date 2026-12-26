@@ -51,7 +51,7 @@ flowchart LR
 
   D_PAGES --> D_FORM -->|"insert (anon)"| LEADS
   LEADS --> TRIG --> KW
-  D_FORM -.->|"invoke notify-lead\n(NOT DEPLOYED - 404)"| SB
+  D_FORM -->|"invoke notify-lead"| SB
   D_CLAIM -.->|"insert claim_requests\n(TABLE MISSING)"| SB
   D_ADMIN -->|"read/update (admin role)"| LEADS
   ELEVEN -->|post-call webhook| EF_HOLLY --> VOICE
@@ -61,7 +61,12 @@ flowchart LR
   K_ADMIN -->|"service role / admin"| LEADS & VOICE & KTABLES
 ```
 
+Automatic follow-up after an inquiry (call booking, quick questions, next-day and
+day-four emails) is described in [06-lead-followup.md](./06-lead-followup.md).
+
 ## Critical findings from this mapping pass (2026-12-16)
+
+Update: findings 1 and 2 were fixed on the live project on 2026-12-16 (PRs #34, #35).
 
 These are live problems, found while mapping. None were fixed in this PR — the map
 is documentation only. Each needs its own change.

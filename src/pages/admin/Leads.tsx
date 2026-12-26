@@ -12,9 +12,11 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "date-fns";
-import { Loader2, Search, Mail, Phone, UserRoundCheck, Megaphone } from "lucide-react";
+import { Loader2, Search, Mail, Phone, UserRoundCheck, Megaphone, CalendarClock } from "lucide-react";
 import { StatusBadge } from "./Dashboard";
 import { toast } from "sonner";
+import { describeAnswers, type AssessmentAnswers } from "../../../supabase/functions/_shared/assessment";
+import { formatCallTime } from "../../../supabase/functions/_shared/schedule";
 
 type LeadType = "real_lead" | "solicitation" | "needs_review";
 type LeadFilter = "main" | "all" | LeadType;
@@ -41,6 +43,26 @@ type Lead = {
   lead_type: LeadType;
   classified_by: "auto" | "manual";
   classification_reason: string | null;
+};
+
+type Followup = {
+  lead_id: string;
+  call_at: string | null;
+  assessment: AssessmentAnswers | null;
+  next_day_sent_at: string | null;
+  final_sent_at: string | null;
+  stopped_at: string | null;
+  stop_reason: string | null;
+};
+
+const STOP_LABELS: Record<string, string> = {
+  booked: "They booked a call",
+  contacted: "Marked as contacted",
+  replied: "They replied",
+  unsubscribed: "They asked to stop emails",
+  duplicate: "A newer inquiry from the same person took over",
+  not_a_lead: "Marked as marketing",
+  manual: "Stopped by your team",
 };
 
 type LeadGroup = Lead & { inquiries: Lead[]; first_inquiry_at: string };
@@ -78,6 +100,7 @@ export default function Leads() {
   const requestedSort = searchParams.get("sort");
   const sort = LEAD_SORT_OPTIONS.some((option) => option.value === requestedSort) ? requestedSort : "date_desc";
   const [selected, setSelected] = useState<Lead | null>(null);
+  const [followups, setFollowups] = useState<Record<string, Followup>>({});
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [classificationSetupNeeded, setClassificationSetupNeeded] = useState(false);
@@ -95,11 +118,40 @@ export default function Leads() {
       !("classified_by" in firstRow) ||
       !("classification_reason" in firstRow)
     )));
-    setLeads(rows.map((lead) => ({
+    const loaded = rows.map((lead) => ({
       ...lead,
       lead_type: lead.lead_type ?? "needs_review",
       classified_by: lead.classified_by ?? "auto",
-    })));
+    }));
+    setLeads(loaded);
+    // Team emails link straight to one lead: /admin/leads?lead=<id>
+    const linkedId = searchParams.get("lead");
+    if (linkedId) setSelected(loaded.find((lead) => lead.id === linkedId) ?? null);
+
+    const { data: followupRows, error: followupError } = await supabase.from("lead_followups").select("*");
+    if (followupError) console.error("Lead follow-ups could not be loaded:", followupError.message);
+    setFollowups(Object.fromEntries(((followupRows ?? []) as Followup[]).map((row) => [row.lead_id, row])));
+  };
+
+  const closeLead = () => {
+    setSelected(null);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("lead");
+      return next;
+    }, { replace: true });
+  };
+
+  const stopFollowups = async (leadId: string, reason: "replied" | "manual") => {
+    const { data, error } = await supabase
+      .from("lead_followups")
+      .update({ stopped_at: new Date().toISOString(), stop_reason: reason })
+      .eq("lead_id", leadId)
+      .select()
+      .single();
+    if (error) { toast.error(error.message); return; }
+    setFollowups((prev) => ({ ...prev, [leadId]: data as Followup }));
+    toast.success("Automatic emails stopped");
   };
 
   useEffect(() => { load(); }, []);
@@ -398,7 +450,10 @@ export default function Leads() {
                     <td className="hidden 2xl:table-cell px-4 py-3 text-neutral-300">{lead.care_type ?? <span className="text-neutral-500">—</span>}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-neutral-300">{lead.move_in_timeline || <span className="text-neutral-500">—</span>}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-neutral-300">{lead.budget_range || <span className="text-neutral-500">—</span>}</td>
-                    <td className="px-4 py-3"><StatusBadge status={lead.status} /></td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={lead.status} />
+                      <CallBadge followups={lead.inquiries.map((item) => followups[item.id])} />
+                    </td>
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <ClassificationIconActions lead={lead} onClassify={classifyLead} />
                     </td>
@@ -424,12 +479,27 @@ export default function Leads() {
 
         <LeadDetailDrawer
           lead={selected}
-          onClose={() => setSelected(null)}
+          followup={selected ? followups[selected.id] : undefined}
+          onStopFollowups={stopFollowups}
+          onClose={closeLead}
           onSaved={updateLocalLead}
           onClassify={classifyLead}
         />
       </div>
     </TooltipProvider>
+  );
+}
+
+function CallBadge({ followups }: { followups: Array<Followup | undefined> }) {
+  const next = followups
+    .map((f) => f?.call_at)
+    .filter((at): at is string => Boolean(at) && Date.parse(at!) > Date.now())
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  if (!next) return null;
+  return (
+    <span className="mt-1 flex items-center gap-1 whitespace-nowrap text-xs text-amber-200">
+      <CalendarClock className="h-3 w-3" aria-hidden="true" /> Call {format(new Date(next), "MMM d, h:mm a")}
+    </span>
   );
 }
 
@@ -484,9 +554,11 @@ function ClassificationIconActions({ lead, onClassify }: { lead: Lead; onClassif
 }
 
 function LeadDetailDrawer({
-  lead, onClose, onSaved, onClassify,
+  lead, followup, onStopFollowups, onClose, onSaved, onClassify,
 }: {
   lead: Lead | null;
+  followup?: Followup;
+  onStopFollowups: (leadId: string, reason: "replied" | "manual") => Promise<void>;
   onClose: () => void;
   onSaved: (lead: Lead) => void;
   onClassify: (lead: Lead, type: LeadType) => void;
@@ -506,16 +578,17 @@ function LeadDetailDrawer({
 
   if (!lead) return null;
 
-  const save = async () => {
+  const save = async (newStatus = status) => {
     setSaving(true);
     const { data, error } = await supabase
       .from("leads")
-      .update({ status, internal_notes: notes || null, assigned_to: assigned || null })
+      .update({ status: newStatus, internal_notes: notes || null, assigned_to: assigned || null })
       .eq("id", lead.id)
       .select()
       .single();
     setSaving(false);
     if (error) { toast.error(error.message); return; }
+    setStatus(newStatus);
     toast.success("Lead updated");
     onSaved({ ...lead, ...(data as object) } as Lead);
   };
@@ -568,6 +641,16 @@ function LeadDetailDrawer({
             )}
           </Section>
 
+          {followup && (
+            <FollowupSection
+              lead={lead}
+              followup={followup}
+              saving={saving}
+              onContacted={() => void save("contacted")}
+              onStop={(reason) => void onStopFollowups(lead.id, reason)}
+            />
+          )}
+
           <Section title="Manage">
             <div className="space-y-3">
               <div>
@@ -600,7 +683,7 @@ function LeadDetailDrawer({
               </div>
               <div className="flex items-center justify-between pt-2">
                 <span className="text-xs text-neutral-500">Last updated {format(new Date(lead.updated_at), "MMM d, h:mm a")}</span>
-                <Button onClick={save} disabled={saving} className="bg-coral-500 hover:bg-coral-600 text-white">
+                <Button onClick={() => void save()} disabled={saving} className="bg-coral-500 hover:bg-coral-600 text-white">
                   {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Save changes
                 </Button>
@@ -610,6 +693,45 @@ function LeadDetailDrawer({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function FollowupSection({ lead, followup, saving, onContacted, onStop }: {
+  lead: Lead;
+  followup: Followup;
+  saving: boolean;
+  onContacted: () => void;
+  onStop: (reason: "replied" | "manual") => void;
+}) {
+  const sentOn = (at: string | null) => (at ? `Sent ${format(new Date(at), "MMM d, h:mm a")}` : "Not sent");
+  const active = !followup.stopped_at && !followup.final_sent_at && lead.status === "new" && lead.lead_type !== "solicitation";
+  const reason = followup.stop_reason
+    ? STOP_LABELS[followup.stop_reason] ?? followup.stop_reason
+    : lead.status !== "new" ? STOP_LABELS.contacted
+    : lead.lead_type === "solicitation" ? STOP_LABELS.not_a_lead
+    : "All emails sent";
+  const answers = describeAnswers(followup.assessment);
+  return (
+    <>
+      <Section title="Quick questions">
+        {answers.length
+          ? answers.map(([label, value]) => <Field key={label} label={label}>{value}</Field>)
+          : <p className="text-sm text-neutral-400">Not answered yet.</p>}
+      </Section>
+      <Section title="Follow-up">
+        <Field label="Call">{followup.call_at ? formatCallTime(followup.call_at) : "Not booked"}</Field>
+        <Field label="Next-day email">{sentOn(followup.next_day_sent_at)}</Field>
+        <Field label="Last email">{sentOn(followup.final_sent_at)}</Field>
+        <Field label="Automatic emails">{active ? "On" : `Off. ${reason}`}</Field>
+        {active && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button size="sm" disabled={saving} onClick={onContacted} className="bg-teal-600 text-white hover:bg-teal-500">I've talked with them</Button>
+            <Button size="sm" variant="outline" onClick={() => onStop("replied")} className="border-neutral-600 bg-neutral-800 text-white hover:bg-neutral-700 hover:text-white">They replied by email</Button>
+            <Button size="sm" variant="outline" onClick={() => onStop("manual")} className="border-neutral-600 bg-neutral-800 text-white hover:bg-neutral-700 hover:text-white">Stop emails</Button>
+          </div>
+        )}
+      </Section>
+    </>
   );
 }
 
