@@ -10,7 +10,7 @@ import ExploreMore from '../components/community/ExploreMore';
 import SEO from '../components/SEO';
 import JsonLd from '../components/JsonLd';
 import TypicalCareServices from '../components/community/TypicalCareServices';
-import InspectionRecord, { HomeInContext } from '../components/community/InspectionRecord';
+import HomeInContext from '../components/community/HomeInContext';
 import CostGuidance from '../components/community/CostGuidance';
 import DisclaimerAndClaim from '../components/community/DisclaimerAndClaim';
 import { getLocationById, getFeaturedLocations } from '../data/locations';
@@ -20,6 +20,7 @@ import { generateLocationSEO, CITY_ROLLUP_LINKS } from '../utils/seoUtils';
 import { DIRECTORY_PHONE, SITE_URL, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
 import { buildBreadcrumbSchema, buildLocalBusinessSchema } from '../lib/schema';
 import { careTypeLabel } from '../lib/careTypes';
+import { stateLicenseRecordUrl } from '../lib/stateLicense';
 import {
   MapPin,
   Mail,
@@ -29,6 +30,7 @@ import {
   Phone,
   ShieldCheck,
   AlertTriangle,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
@@ -286,9 +288,6 @@ const LocationDetail = () => {
                 <LicensePanel facility={location} />
               )}
 
-              {/* Visits, citations and complaints from the state's export */}
-              <InspectionRecord facility={location} />
-
               {/* Care services — category-level RCFE baseline OR owner-verified */}
               <TypicalCareServices facility={location} />
 
@@ -382,6 +381,8 @@ const LicensePanel = ({ facility }: { facility: Facility }) => {
   const isProbation = facility.license_status === 'on_probation';
   const isCurrent = facility.license_status === 'current';
 
+  const recordUrl = stateLicenseRecordUrl(facility.license_number);
+
   const dateLabel = facility.license_effective_date
     ? new Date(facility.license_effective_date + 'T00:00:00').toLocaleDateString('en-US', {
         year: 'numeric',
@@ -458,6 +459,21 @@ const LicensePanel = ({ facility }: { facility: Facility }) => {
           </div>
         )}
       </dl>
+
+      <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+        <a
+          href={recordUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-teal-700 hover:text-teal-800"
+        >
+          See inspections and citations on the state&apos;s site
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+        <Link to="/guides/check-assisted-living-license" className="text-teal-700 hover:text-teal-800">
+          How to read the record
+        </Link>
+      </p>
     </div>
   );
 };

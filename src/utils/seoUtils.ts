@@ -107,14 +107,14 @@ export const generateLocationSEO = (location: Facility) => {
   const place = location.name.toLowerCase().includes(location.city.toLowerCase())
     ? location.name
     : `${location.name}, ${location.city}`;
-  const longTitle = `${place}: License & Inspections`;
+  const longTitle = `${place}: Size & License Details`;
   const fallbackTitle = longTitle.length <= MAX_TITLE ? longTitle : place;
   const licensed = Number.isFinite(location.capacity)
     ? `, is licensed for ${location.capacity} residents`
     : '';
   const fallbackDescription =
     `${location.name}, ${location.street_address}, ${location.city}${licensed}. ` +
-    'See its state visits, citations and complaints, plus similar homes nearby.';
+    'See its license status, how to check its state inspections, and similar homes nearby.';
 
   const title = customSEO?.title || fallbackTitle;
   const description = customSEO?.description || fallbackDescription;

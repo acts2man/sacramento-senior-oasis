@@ -90,9 +90,9 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   Google, Bing, Apple, AI and social crawlers get the finished page; visitors still get the app.
   Check with a Googlebot user agent and look for the `x-prerendered` response header. This closes
   item 1 for crawlers. Item 2 is partly open: unknown URLs still return 200, now with `noindex`.
-- Facility profiles show the home's own state visits, citations and complaint counts
-  (`InspectionRecord.tsx`, from `inspections.generated.ts`), and titles read
-  "Name, City: License & Inspections" unless `customLocationSEO` sets one. Shown names come from
+- Facility profiles do not show citation or complaint counts for the home, only a link to its state
+  record. Troy decided this on 2026-12-26; don't add counts without asking. Titles read
+  "Name, City: Size & License Details" unless `customLocationSEO` sets one. Shown names come from
   `displayName` in the importer; URLs still come from the roster's spelling, so they do not move.
 
 ## 4. Internal linking today
