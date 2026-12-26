@@ -18,7 +18,7 @@ export interface City {
   county: string;
   description: string;
   /**
-   * Confirmed hospitals physically in this city. Empty array means we
+   * Confirmed hospitals in this city, or next door when it has none. Empty array means we
    * surface a generic fallback rather than fabricate a name.
    */
   nearbyHospitals: string[];
@@ -61,7 +61,7 @@ export const CITIES: City[] = [
     county: 'Sacramento',
     description:
       'Quiet, well-resourced foothill community east of Sacramento with excellent hospital access and a growing assisted living market.',
-    nearbyHospitals: ['Mercy Hospital of Folsom', 'Kaiser Permanente Folsom Medical Offices'],
+    nearbyHospitals: ['Mercy Hospital of Folsom'],
   },
   {
     name: 'Rocklin',
@@ -69,8 +69,8 @@ export const CITIES: City[] = [
     county: 'Placer',
     description:
       'Placer County community next to Roseville with similar suburban character — assisted living residents typically use Roseville hospitals.',
-    // TODO: confirm Rocklin-specific hospital. Sutter Roseville serves the area.
-    nearbyHospitals: [],
+    // Rocklin has no general hospital; both of these are next door in Roseville.
+    nearbyHospitals: ['Sutter Roseville Medical Center', 'Kaiser Permanente Roseville Medical Center'],
   },
   {
     name: 'Auburn',

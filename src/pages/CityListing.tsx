@@ -29,6 +29,13 @@ import { cityNameToSlug, findCityBySlug, type City } from '../data/cities';
 import { cityCareCounts } from '../lib/cityInventory';
 import { GUIDE_LINKS } from '../lib/guideLinks';
 import { nearestCities } from '../lib/nearbyCities';
+import { CityInspections, CityInventory, CityLocalHelp } from '../components/city/CityFacts';
+import {
+  ALW_HOMES_URL,
+  ALW_URL,
+  STATE_MEDIAN,
+  hasAssistedLivingWaiver,
+} from '../data/localHelp';
 import { licenseBadge, licenseBadgeClasses } from '../lib/licenseBadge';
 import {
   buildBreadcrumbSchema,
@@ -115,9 +122,20 @@ const buildFaqEntries = (city: City, mode: ListingMode, count: number, pricedCou
   const careLabel = MODE_CONFIG[mode].careWordLower;
   const costAnswer = (priceLow && priceHigh)
     ? `Only ${pricedCount} of the ${count} ${MODE_CONFIG[mode].countNoun} we list in ${city.name} show a price, and those run from about ${formatPrice(priceLow)} to ${formatPrice(priceHigh)} a month. That is not a citywide average. Final pricing depends on care level, room type, and current availability — our placement advisors can confirm what each community is quoting this week. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`
-    : `${city.name} ${careLabel} pricing varies by care level and room type. Our placement advisors track current rates across ${city.name} communities and can share what each one is quoting this week — no fee to families. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`;
+    : `Most ${city.name} homes do not publish prices. For scale, the statewide median for assisted living is ${formatPrice(STATE_MEDIAN.california)} a month (${STATE_MEDIAN.source}). Your price depends on care needs and room type. Our placement advisors track current rates across ${city.name} communities and can share what each one is quoting this week — no fee to families. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`;
+
+  const sizes = facilitiesInCity(city.slug).map(f => f.capacity).filter((n): n is number => Number.isFinite(n));
+  const small = sizes.filter(n => n <= 6).length;
+  const large = sizes.filter(n => n >= 50).length;
 
   return [
+    // The assisted living page owns the "how many" question for the city.
+    ...(mode === 'assisted_living' && count >= 5
+      ? [{
+          question: `How many assisted living facilities are in ${city.name}?`,
+          answer: `We list ${count} in ${city.name}. ${small} are licensed for six or fewer residents${large > 0 ? `, and ${large} ${large === 1 ? 'is' : 'are'} licensed for 50 or more` : ''}. In California both kinds hold the same state license, called an RCFE.`,
+        }]
+      : []),
     {
       question: `How much does ${careLabel} cost in ${city.name}?`,
       answer: costAnswer,
@@ -133,9 +151,10 @@ const buildFaqEntries = (city: City, mode: ListingMode, count: number, pricedCou
         "RCFE is California's licensing category for non-medical assisted living, regulated by the Department of Social Services' Community Care Licensing Division (CDSS / CCLD). Each listing here shows its license number and status when we have matched it to the state roster, and you can look up any home by name on the CCLD facility search. For more, see our guide: What is an RCFE?",
     },
     {
-      question: `Does Medi-Cal cover assisted living in California?`,
-      answer:
-        "Medi-Cal generally does not pay the room and board cost of assisted living, but California's Assisted Living Waiver (ALW) program can cover care services in participating communities for eligible residents. Availability is limited and rules change. See our resource page on Medi-Cal and assisted living for the current picture.",
+      question: `Does Medi-Cal cover assisted living in ${city.name}?`,
+      answer: hasAssistedLivingWaiver(city.county)
+        ? `Medi-Cal does not pay for room and board. California's Assisted Living Waiver can pay for the care part in homes that take part, and ${city.name} is in ${city.county} County, one of the 15 counties it covers. The program has a waitlist, and only some homes accept it.`
+        : `Medi-Cal does not pay for room and board. California's Assisted Living Waiver can pay for the care part, but only in 15 counties, and ${city.county} County is not one of them. The nearest county in the program is Sacramento County.`,
     },
     {
       question: `How do I tour ${careLabel} communities in ${city.name}?`,
@@ -353,7 +372,7 @@ const CityListing = ({ mode }: CityListingProps) => {
     // homepage at position 28. "Communities" survives in the H2 and body copy.
     title = page > 1
       ? `Assisted Living in ${city.name}, CA${pageSuffix}`
-      : `Assisted Living in ${city.name}, CA — ${count > 0 ? `Compare ${count} Facilities${hasPriceData ? ' & Costs' : ''}` : 'Facilities & Costs'}`;
+      : `Assisted Living in ${city.name}, CA — ${count > 1 ? `Compare ${count} Facilities${hasPriceData ? ' & Costs' : ''}` : 'Facilities & Costs'}`;
   } else {
     title = page > 1
       ? `Board & Care Homes in ${city.name}, CA${pageSuffix}`
@@ -365,8 +384,10 @@ const CityListing = ({ mode }: CityListingProps) => {
   // typical city/count combinations.
   let description: string;
   if (mode === 'assisted_living') {
-    description = count > 0
-      ? `Compare ${count} assisted living communities in ${city.name}, CA by ${hasPriceData ? 'price, ' : ''}size and state license status, with a free local advisor for families.`
+    description = count >= 5
+      ? `Compare ${count} assisted living facilities in ${city.name}, CA by size, ZIP code, and state license. See inspection results, costs, and free local help.`
+      : count > 0
+      ? `See ${count} assisted living ${count === 1 ? 'community' : 'communities'} in ${city.name}, CA by ${hasPriceData ? 'price, ' : ''}size and state license status, with a free local advisor for families.`
       : `${city.name}, CA assisted living and senior living guide. License-verified communities across the Sacramento metro and a free local advisor for families.`;
   } else {
     description = count > 0
@@ -393,6 +414,7 @@ const CityListing = ({ mode }: CityListingProps) => {
     'senior care homes',
   ].filter(Boolean))).join(', ');
 
+  const showCityFacts = mode === 'assisted_living' && page === 1;
   const faqEntries = buildFaqEntries(city, mode, count, priceLows.length, priceMin, priceMax);
 
   const breadcrumbs = [
@@ -563,6 +585,11 @@ const CityListing = ({ mode }: CityListingProps) => {
           </div>
         </section>
 
+        {/* City-wide facts live on page one of the assisted living view only, so
+            the paginated and board & care URLs don't repeat them. */}
+        {showCityFacts && <CityInventory city={city} facilities={filtered} />}
+        {showCityFacts && <CityInspections city={city} />}
+
         {/* COST SECTION */}
         <section aria-labelledby="cost-heading" className="bg-neutral-50">
           <div className="container-custom py-12 md:py-16">
@@ -606,8 +633,11 @@ const CityListing = ({ mode }: CityListingProps) => {
                 </Link>.
               </p>
             )}
+            {showCityFacts && <StatewideCost city={city} />}
           </div>
         </section>
+
+        {showCityFacts && <CityLocalHelp city={city} />}
 
         {/* LOCAL CONTEXT */}
         <section aria-labelledby="local-context-heading" className="bg-white">
@@ -718,6 +748,52 @@ const CityListing = ({ mode }: CityListingProps) => {
 
       {/* Brand crumb for assistive tech; visible brand is in the Header */}
       <span className="sr-only">{BRAND_NAME}</span>
+    </div>
+  );
+};
+
+/* ----------------------- statewide cost context ----------------------- */
+
+const StatewideCost = ({ city }: { city: City }) => {
+  const link = 'text-teal-700 hover:text-teal-800 font-medium underline underline-offset-2';
+  return (
+    <div className="mt-6 space-y-4 text-lg text-neutral-700 leading-relaxed max-w-3xl">
+      <p>
+        To judge a quote, start with the statewide figure. The median price of assisted living in California is{' '}
+        <strong>{formatPrice(STATE_MEDIAN.california)} a month</strong>, compared with{' '}
+        {formatPrice(STATE_MEDIAN.national)} nationally, for a private one-bedroom (
+        <a href={STATE_MEDIAN.url} target="_blank" rel="noopener noreferrer" className={link}>
+          {STATE_MEDIAN.source}
+        </a>
+        ). That is not a {city.name} price. A shared room in a small home can cost less, and memory care usually
+        costs more.
+      </p>
+      <p>
+        Ask every home for the full monthly total in writing: the base rate, the charge for your parent's level of
+        care, any move-in fee, and how often rates go up.
+      </p>
+      <p>
+        {hasAssistedLivingWaiver(city.county) ? (
+          <>
+            {city.name} is in {city.county} County, one of 15 counties in California's{' '}
+            <a href={ALW_URL} target="_blank" rel="noopener noreferrer" className={link}>Assisted Living Waiver</a>.
+            For people who qualify for Medi-Cal, it can pay for care, but not room and board. There is a waitlist,
+            and only homes on{' '}
+            <a href={ALW_HOMES_URL} target="_blank" rel="noopener noreferrer" className={link}>the state's list</a>{' '}
+            take part.
+          </>
+        ) : (
+          <>
+            {city.county} County is not in California's{' '}
+            <a href={ALW_URL} target="_blank" rel="noopener noreferrer" className={link}>Assisted Living Waiver</a>,
+            the Medi-Cal program that helps pay for care in assisted living. Sacramento County is the nearest county
+            that is.
+          </>
+        )}{' '}
+        <Link to="/resources/medi-cal-and-assisted-living" className={link}>
+          How Medi-Cal and assisted living work
+        </Link>
+      </p>
     </div>
   );
 };
