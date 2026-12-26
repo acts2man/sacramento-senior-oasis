@@ -199,9 +199,10 @@ const WhatIsAnRcfeGuide = () => (
     <h2 id="how-this-applies-in-sacramento">How this applies in Sacramento</h2>
     <p>
       The Sacramento metro has hundreds of RCFE-licensed senior care homes, from large
-      assisted living communities to small 6-bed board and care houses. Every community
-      listed on this directory is RCFE-licensed and verified against the current CDSS
-      record — that's the directory's editorial bar.
+      assisted living communities to small 6-bed board and care houses. We match
+      the listings in this directory to the CDSS roster and show the license number and
+      status on each home's page when we find a match. Records change, so look the home
+      up on the state site before you decide.
     </p>
     <p>
       To browse by city: {' '}

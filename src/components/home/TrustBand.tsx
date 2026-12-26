@@ -3,13 +3,13 @@ import { ShieldCheck, DollarSign, Users, FileSearch } from 'lucide-react';
 const ITEMS = [
   {
     icon: ShieldCheck,
-    title: 'License-verified',
-    body: 'Every community cross-checked against California Community Care Licensing (CDSS).',
+    title: 'Checked against state records',
+    body: 'We match listings to the California Community Care Licensing (CDSS) roster and show the license number when we have a match.',
   },
   {
     icon: DollarSign,
-    title: 'Real cost ranges',
-    body: 'Posted prices from operators — not blurred-out "call for pricing".',
+    title: 'Prices where homes share them',
+    body: 'Most small homes only quote by phone. When a listing has a starting price, we show it.',
   },
   {
     icon: Users,
@@ -18,8 +18,8 @@ const ITEMS = [
   },
   {
     icon: FileSearch,
-    title: 'Inspection history',
-    body: 'Surface CCLD inspection and citation reports families would otherwise have to dig for.',
+    title: 'Probation is shown, not hidden',
+    body: 'If the state roster lists a home as on probation, its page says so, with a link to look up the state record.',
   },
 ];
 

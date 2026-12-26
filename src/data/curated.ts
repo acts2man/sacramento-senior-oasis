@@ -1,7 +1,7 @@
 /**
  * Curated, hand-maintained facilities.
  *
- * These 24 records are the original directory inventory: rich descriptions,
+ * These 23 records are the original directory inventory: rich descriptions,
  * photo sets, and partner flags maintained by editors. License-field data
  * for these records lives in src/data/imported.generated.ts (LICENSE_ENRICHMENT)
  * and is merged at load time in src/data/locations.ts — never edit license
@@ -538,8 +538,8 @@ export const CURATED_FACILITIES: Facility[] = [
     is_partner: true
   },
   {
-    id: "bella-villa",
-    name: "Bella Villa Elderly Care II Assisted Living",
+    id: "golden-heritage-senior-care-ii-sacramento",
+    name: "Golden Heritage Senior Care II",
     street_address: "3612 Eastern Ave",
     city: "Sacramento",
     zip: "95821",
@@ -547,10 +547,11 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.6184,
     lng: -121.4271,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
-    description: "Bella Villa Elderly Care II provides a European-inspired living experience for seniors seeking assisted living services. Our beautiful facility features Mediterranean architecture, lush gardens, and elegant common areas. We believe in a holistic approach to senior care that addresses physical, emotional, and social wellbeing. Our professional staff is trained to provide personalized care while encouraging residents to pursue their interests and maintain connections with family and friends.",
+    description: "Golden Heritage Senior Care II provides a European-inspired living experience for seniors seeking assisted living services. Our beautiful facility features Mediterranean architecture, lush gardens, and elegant common areas. We believe in a holistic approach to senior care that addresses physical, emotional, and social wellbeing. Our professional staff is trained to provide personalized care while encouraging residents to pursue their interests and maintain connections with family and friends.",
     price_range_low: 4300,
     price_range_high: 5100,
     amenities: [
@@ -564,35 +565,35 @@ export const CURATED_FACILITIES: Facility[] = [
     photos: [
       {
         url: "/lovable-uploads/bc8cf363-65b9-413c-b11b-d0c9ad0daff5.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 1"
+        alt: "Golden Heritage Senior Care II – photo 1"
       },
       {
         url: "/lovable-uploads/ec6dce33-9f77-4acd-913e-5cfc0b328fde.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 2"
+        alt: "Golden Heritage Senior Care II – photo 2"
       },
       {
         url: "/lovable-uploads/67cf301c-8286-4c5c-b32d-4b4b0e84a49c.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 3"
+        alt: "Golden Heritage Senior Care II – photo 3"
       },
       {
         url: "/lovable-uploads/8a511d8b-8af3-4ff5-bb3b-0c124ec1be11.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 4"
+        alt: "Golden Heritage Senior Care II – photo 4"
       },
       {
         url: "/lovable-uploads/87d9b1dd-242b-4f9e-b777-d5f10e9de76a.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 5"
+        alt: "Golden Heritage Senior Care II – photo 5"
       },
       {
         url: "/lovable-uploads/d562ee63-991d-4634-9277-9f107a074e85.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 6"
+        alt: "Golden Heritage Senior Care II – photo 6"
       },
       {
         url: "/lovable-uploads/b88ded2c-fa43-4f7e-b92d-5ba3fad787d4.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 7"
+        alt: "Golden Heritage Senior Care II – photo 7"
       },
       {
         url: "/lovable-uploads/fab2b4ad-4ee7-412e-a5b9-59a1053a99c5.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 8"
+        alt: "Golden Heritage Senior Care II – photo 8"
       }
     ]
   },
@@ -714,66 +715,6 @@ export const CURATED_FACILITIES: Facility[] = [
     ]
   },
   {
-    id: "love-and-serenity-iii",
-    name: "Love and Serenity III - Greenhaven Assisted Living Community",
-    street_address: "573 Shaw River Way",
-    city: "Sacramento",
-    zip: "95831",
-    county: "Sacramento",
-    lat: 38.4796,
-    lng: -121.5189,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Love and Serenity III is our premier location in the desirable Greenhaven neighborhood. This upscale facility offers assisted living services in an elegant environment with a focus on active lifestyles. Our spacious campus features beautiful outdoor spaces, walking paths, and comfortable indoor amenities. We encourage residents to remain engaged and independent through our extensive activity program, while providing discreet assistance as needed. Our culinary program features chef-prepared meals that delight the senses.",
-    price_range_low: 4800,
-    price_range_high: 5600,
-    amenities: [
-      "Spacious apartments",
-      "Gourmet dining",
-      "Fitness center",
-      "Library",
-      "Game room",
-      "Outdoor gardens"
-    ],
-    photos: [
-      {
-        url: "/lovable-uploads/bc80fb7a-8748-4f20-bfde-8f7d5e874f61.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 1"
-      },
-      {
-        url: "/lovable-uploads/ba95c800-30fa-44db-9666-77eb557cb5b6.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 2"
-      },
-      {
-        url: "/lovable-uploads/b1313780-5535-420c-9898-186b199b50fe.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 3"
-      },
-      {
-        url: "/lovable-uploads/3c5f4256-e888-4246-bd5e-fe93861e21a1.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 4"
-      },
-      {
-        url: "/lovable-uploads/afc98756-1c70-47ae-b595-87c593a204c1.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 5"
-      },
-      {
-        url: "/lovable-uploads/931fcefc-e4da-4901-9754-ecc898916214.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 6"
-      },
-      {
-        url: "/lovable-uploads/4743e7a8-667e-4a56-908c-55a007d068c0.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 7"
-      },
-      {
-        url: "/lovable-uploads/ebce79a2-48ca-4cb3-99d4-ffe4c402985a.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 8"
-      }
-    ],
-    is_partner: true
-  },
-  {
     id: "love-and-serenity-iii-of-elk-grove",
     name: "Love and Serenity of Elk Grove III",
     street_address: "9442 Mazatlan Way",
@@ -857,8 +798,8 @@ export const CURATED_FACILITIES: Facility[] = [
     ]
   },
   {
-    id: "love-and-serenity-of-vintage-park",
-    name: "Love and Serenity of Vintage Park - Senior Care Home",
+    id: "sacramento-senior-living-iii-sacramento",
+    name: "Sacramento Senior Living III",
     street_address: "8901 Sonoma Valley Way",
     city: "Sacramento",
     zip: "95829",
@@ -866,10 +807,11 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.4845,
     lng: -121.3297,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
-    description: "Love and Serenity of Vintage Park provides assisted living services in the beautiful Vintage Park neighborhood. Our residential care home offers a comfortable alternative to larger facilities with the same professional care standards. We maintain a low resident-to-caregiver ratio to ensure personalized attention and responsive service. Our experienced staff develops close relationships with residents and their families, creating a supportive environment that feels like home. We emphasize both physical care and emotional well-being in our approach.",
+    description: "Sacramento Senior Living III provides assisted living services in the beautiful Vintage Park neighborhood. Our residential care home offers a comfortable alternative to larger facilities with the same professional care standards. We maintain a low resident-to-caregiver ratio to ensure personalized attention and responsive service. Our experienced staff develops close relationships with residents and their families, creating a supportive environment that feels like home. We emphasize both physical care and emotional well-being in our approach.",
     price_range_low: 4000,
     price_range_high: 4800,
     amenities: [
@@ -883,15 +825,15 @@ export const CURATED_FACILITIES: Facility[] = [
     photos: [
       {
         url: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Vintage Park - Senior Care Home – photo 1"
+        alt: "Sacramento Senior Living III – photo 1"
       },
       {
         url: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Vintage Park - Senior Care Home – photo 2"
+        alt: "Sacramento Senior Living III – photo 2"
       },
       {
         url: "https://images.unsplash.com/photo-1600607687164-234c1bfed94f?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Vintage Park - Senior Care Home – photo 3"
+        alt: "Sacramento Senior Living III – photo 3"
       }
     ]
   },

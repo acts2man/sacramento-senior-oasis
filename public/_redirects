@@ -18,5 +18,13 @@
 # outcome — better than 301ing to a page that also does not exist.
 /senior-living/*  /assisted-living/:splat  301
 
+# Renamed homes -> the profile under the name on their state licence (301).
+/bella-villa                        /golden-heritage-senior-care-ii-sacramento  301
+/love-and-serenity-of-vintage-park  /sacramento-senior-living-iii-sacramento    301
+
+# Removed listing with no replacement page. A real 404 lets search engines drop
+# it; visitors still get the app's "Location not found" page.
+/love-and-serenity-iii  /index.html  404
+
 # SPA fallback. Must stay last.
 /* /index.html 200
