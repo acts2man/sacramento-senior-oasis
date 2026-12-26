@@ -25,8 +25,10 @@ import {
 import { locations } from '../data/locations';
 import type { Facility, CareType } from '../types/facility';
 import { careTypeLabel } from '../lib/careTypes';
-import { CITIES, cityNameToSlug, findCityBySlug, type City } from '../data/cities';
+import { cityNameToSlug, findCityBySlug, type City } from '../data/cities';
 import { cityCareCounts } from '../lib/cityInventory';
+import { GUIDE_LINKS } from '../lib/guideLinks';
+import { nearestCities } from '../lib/nearbyCities';
 import { licenseBadge, licenseBadgeClasses } from '../lib/licenseBadge';
 import {
   buildBreadcrumbSchema,
@@ -102,21 +104,12 @@ const facilitiesForListing = (citySlug: string, mode: ListingMode): Facility[] =
   return inCity.filter(f => f.care_types.includes(tag));
 };
 
-/** Slugs of cities that actually have at least one community of any kind. */
-const SLUGS_WITH_DATA = new Set(locations.map(f => cityNameToSlug(f.city)));
-
-const nearestCitiesWithListings = (currentSlug: string, max = 4): City[] => {
-  // "Nearby" is a soft notion here without geo — we just pick other Tier-1
-  // cities that have at least one community and exclude the current one.
-  // For the data we have today (Sacramento + Elk Grove only) the list of
-  // nearby links includes Tier-1 cities with no listings; that's fine —
-  // those city pages still render (with the graceful empty state) and
-  // build internal-link equity for them. Once data backfills, prioritise
-  // cities that have listings first.
-  const withListings = CITIES.filter(c => SLUGS_WITH_DATA.has(c.slug) && c.slug !== currentSlug);
-  const others = CITIES.filter(c => !SLUGS_WITH_DATA.has(c.slug) && c.slug !== currentSlug);
-  return [...withListings, ...others].slice(0, max);
-};
+/** Closest cities that have something to show under this care type. */
+const nearestCitiesWithListings = (currentSlug: string, mode: ListingMode, max = 6): City[] =>
+  nearestCities(currentSlug, max, c => {
+    const counts = cityCareCounts(c.slug);
+    return (mode === 'board_and_care' ? counts.boardAndCare : counts.assistedLiving) > 0;
+  });
 
 const buildFaqEntries = (city: City, mode: ListingMode, count: number, pricedCount: number, priceLow?: number, priceHigh?: number): FaqEntry[] => {
   const careLabel = MODE_CONFIG[mode].careWordLower;
@@ -884,7 +877,7 @@ const VariantCrossLinks = ({
 /* ----------------------- empty-state + nearby-links blocks ----------------------- */
 
 const EmptyStateBlock = ({ city }: { city: City }) => {
-  const otherCities = CITIES.filter(c => SLUGS_WITH_DATA.has(c.slug) && c.slug !== city.slug);
+  const otherCities = nearestCitiesWithListings(city.slug, 'assisted_living');
   return (
     <div className="bg-sage-50 border border-teal-100 rounded-2xl p-8 md:p-12">
       <h2 className="font-serif text-2xl font-bold text-neutral-800">
@@ -927,29 +920,6 @@ const EmptyStateBlock = ({ city }: { city: City }) => {
   );
 };
 
-const GUIDE_LINKS: { title: string; blurb: string; to: string }[] = [
-  {
-    title: 'Assisted living vs. memory care',
-    blurb: 'Side-by-side comparison, who needs which, and how to decide.',
-    to: '/guides/assisted-living-vs-memory-care',
-  },
-  {
-    title: 'Board and care vs. assisted living',
-    blurb: 'Small 6-bed homes vs. larger communities — the trade-offs.',
-    to: '/guides/board-and-care-vs-assisted-living',
-  },
-  {
-    title: 'What is an RCFE?',
-    blurb: "California's senior care license explained, plus how to verify any community.",
-    to: '/guides/what-is-an-rcfe',
-  },
-  {
-    title: 'Does Medi-Cal pay for assisted living?',
-    blurb: "What Medi-Cal covers, what the Assisted Living Waiver does, and what doesn't qualify.",
-    to: '/resources/medi-cal-and-assisted-living',
-  },
-];
-
 const RelatedGuidesBlock = () => (
   <section aria-labelledby="related-guides-heading" className="bg-neutral-50">
     <div className="container-custom py-12 md:py-16">
@@ -986,16 +956,16 @@ const RelatedGuidesBlock = () => (
 );
 
 const NearbyCitiesBlock = ({ currentSlug, mode }: { currentSlug: string; mode: ListingMode }) => {
-  const cities = nearestCitiesWithListings(currentSlug, 4);
+  const cities = nearestCitiesWithListings(currentSlug, mode);
   if (cities.length === 0) return null;
   const { careWord, pathBase: basePath } = MODE_CONFIG[mode];
   return (
     <section aria-labelledby="nearby-heading" className="bg-white">
       <div className="container-custom py-12 md:py-16">
         <h2 id="nearby-heading" className="font-serif text-2xl md:text-3xl font-bold text-neutral-800">
-          {careWord} in nearby Sacramento-area cities
+          {careWord} in nearby cities
         </h2>
-        <ul className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <ul className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-4">
           {cities.map(c => (
             <li key={c.slug}>
               <Link

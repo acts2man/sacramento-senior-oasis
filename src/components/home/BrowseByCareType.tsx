@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Brain, Home } from 'lucide-react';
 import { locations } from '../../data/locations';
+import { cityCareCounts } from '../../lib/cityInventory';
 
+// Two of these cards name Sacramento, so they open the Sacramento page and show
+// its count. They used to open metro-wide pages, which left two homepage links
+// with the same words pointing at two different URLs.
+const sacramento = cityCareCounts('sacramento');
 const counts = {
-  assisted_living: locations.filter(f => f.care_types.includes('assisted_living')).length,
+  assisted_living: sacramento.assistedLiving,
   memory_care: locations.filter(f => f.care_types.includes('memory_care')).length,
-  board_and_care: locations.filter(f => f.care_types.includes('board_and_care')).length,
+  board_and_care: sacramento.boardAndCare,
 };
 
 interface CareCard {
@@ -21,9 +26,9 @@ const CARDS: CareCard[] = [
   {
     icon: Heart,
     title: 'Assisted Living in Sacramento',
-    href: '/assisted-living',
+    href: '/assisted-living/sacramento',
     blurb:
-      'Day-to-day support — dressing, medications, meals, transportation — in a residential or campus setting across Sacramento and Elk Grove.',
+      'Day-to-day support — dressing, medications, meals, transportation — in a residential or campus setting in Sacramento.',
     count: counts.assisted_living,
   },
   {
@@ -36,9 +41,8 @@ const CARDS: CareCard[] = [
   },
   {
     icon: Home,
-    // No metro-wide board & care page yet: open the directory filtered to them.
     title: 'Board & Care Homes (RCFE) in Sacramento',
-    href: '/locations?care_type=board_and_care',
+    href: '/board-and-care-homes/sacramento',
     blurb:
       'Small 6-bed residential care for the elderly with low staff-to-resident ratios. A Sacramento niche the national directories underserve.',
     count: counts.board_and_care,

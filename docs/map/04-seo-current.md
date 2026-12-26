@@ -88,18 +88,21 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
 ## 4. Internal linking today
 
 - Global nav: Home, About, Assisted Living, Memory Care, Contact, a Communities dropdown
-  (top cities by inventory + Sacramento board & care). **Guides are not in the header
-  or footer.**
-- Homepage links to featured communities, care types and cities.
+  (top cities by inventory + Sacramento board & care). The footer links the four family
+  guides and the top 10 cities on every page.
+- Homepage links to featured communities, care types and cities. The assisted living and board &
+  care cards open the **Sacramento** pages, so each phrase points at one URL.
 - `/communities` hub links every populated city.
-- City pages link to facilities (paged), nearby cities, the other care-type variant,
-  `/contact`, the Medi-Cal resource.
+- City pages link to facilities (paged), the six closest cities that have listings of that type
+  (`src/lib/nearbyCities.ts`), the other care-type variant, `/contact` and the four guides.
 - Guides link to each other and to 5–8 city pages.
-- **Facility pages (766 of the 816 URLs) are near dead ends.** Breadcrumb goes
-  Home → `/locations` → facility. They do **not** link to their own city page (only
-  `love-and-serenity-iii-of-elk-grove` has a rollup link), nor to guides. "Similar
-  Communities" shows the same three featured partners on every page regardless of
-  city.
+- Facility pages: the breadcrumb (visible and schema) goes Home → Assisted Living → city → home.
+  Each links to its city pages, the guides, and six similar homes (`src/lib/similarHomes.ts`):
+  same city and size first, then the rest of the city, then the closest cities. Links are spread
+  evenly: a typical home is linked from six other profiles, and no home from more than 12.
+  "Featured communities" is a separate block with the same three partners on every page.
+- Adding a city: give it coordinates in `nearbyCities.ts`, or it is left out of nearby lists.
+- Guide links live in one list, `src/lib/guideLinks.ts`.
 - Pre-JS the link graph is invisible (finding 1), so the sitemap is the main discovery
   path.
 

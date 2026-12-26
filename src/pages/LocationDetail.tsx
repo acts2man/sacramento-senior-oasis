@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import Map from '../components/Map';
 import InquiryForm from '../components/InquiryForm';
 import LocationCard from '../components/LocationCard';
+import ExploreMore from '../components/community/ExploreMore';
 
 import SEO from '../components/SEO';
 import JsonLd from '../components/JsonLd';
@@ -12,6 +13,7 @@ import TypicalCareServices from '../components/community/TypicalCareServices';
 import CostGuidance from '../components/community/CostGuidance';
 import DisclaimerAndClaim from '../components/community/DisclaimerAndClaim';
 import { getLocationById, getFeaturedLocations } from '../data/locations';
+import { cityNameToSlug, findCityBySlug } from '../data/cities';
 import type { Facility } from '../types/facility';
 import { generateLocationSEO, CITY_ROLLUP_LINKS } from '../utils/seoUtils';
 import { DIRECTORY_PHONE, SITE_URL, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
@@ -38,7 +40,7 @@ const LocationDetail = () => {
   // valid profile first rendered "Location not found" with a noindex tag, and
   // moving from a valid profile to an unknown id kept showing the old profile.
   const location = useMemo(() => (id ? getLocationById(id) : undefined), [id]);
-  const similarLocations = useMemo(
+  const featuredLocations = useMemo(
     () => getFeaturedLocations().filter(l => l.id !== id).slice(0, 3),
     [id],
   );
@@ -76,6 +78,8 @@ const LocationDetail = () => {
   // de-optimisation. Undefined for every other community page.
   const rollup = CITY_ROLLUP_LINKS[location.id];
 
+  const city = findCityBySlug(cityNameToSlug(location.city));
+
   const photos = location.photos || [];
   const heroPhoto = photos[activeImageIndex];
   const careLabels = location.care_types.map(careTypeLabel);
@@ -95,7 +99,8 @@ const LocationDetail = () => {
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: 'Home', url: '/' },
-          { name: 'Communities', url: '/locations' },
+          { name: 'Assisted Living', url: '/assisted-living' },
+          ...(city ? [{ name: city.name, url: `/assisted-living/${city.slug}` }] : []),
           { name: location.name, url: `/${location.id}` },
         ])}
       />
@@ -106,13 +111,19 @@ const LocationDetail = () => {
         {/* Breadcrumb */}
         <div className="bg-white border-b">
           <div className="container-custom py-3">
-            <div className="flex items-center text-sm text-neutral-500">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-y-1 text-sm text-neutral-600">
               <Link to="/" className="hover:text-senior-blue">Home</Link>
               <ChevronRight size={12} className="mx-2" />
-              <Link to="/locations" className="hover:text-senior-blue">Communities</Link>
-              <ChevronRight size={12} className="mx-2" />
-              <span className="text-neutral-700 font-medium">{location.name}</span>
-            </div>
+              <Link to="/assisted-living" className="hover:text-senior-blue">Assisted Living</Link>
+              <ChevronRight size={12} className="mx-2" aria-hidden="true" />
+              {city && (
+                <>
+                  <Link to={`/assisted-living/${city.slug}`} className="hover:text-senior-blue">{city.name}</Link>
+                  <ChevronRight size={12} className="mx-2" aria-hidden="true" />
+                </>
+              )}
+              <span className="text-neutral-700 font-medium" aria-current="page">{location.name}</span>
+            </nav>
           </div>
         </div>
 
@@ -294,13 +305,17 @@ const LocationDetail = () => {
                 </div>
               )}
 
-              {/* Similar Communities */}
-              {similarLocations.length > 0 && (
+              {/* Similar homes, the city pages and the guides */}
+              <ExploreMore facility={location} />
+
+              {/* Featured partners. These are the same few homes on every page,
+                  so they are labelled as featured, not as similar. */}
+              {featuredLocations.length > 0 && (
                 <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                  <h2 className="text-2xl font-bold text-senior-slate mb-4">Similar Communities</h2>
+                  <h2 className="text-2xl font-bold text-senior-slate mb-4">Featured communities</h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {similarLocations.map((similarLocation) => (
-                      <LocationCard key={similarLocation.id} location={similarLocation} />
+                    {featuredLocations.map((featured) => (
+                      <LocationCard key={featured.id} location={featured} />
                     ))}
                   </div>
                 </div>
