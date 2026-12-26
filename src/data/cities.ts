@@ -166,14 +166,6 @@ export const CITIES: City[] = [
     nearbyHospitals: [],
   },
   {
-    name: 'Camino',
-    slug: 'camino',
-    county: 'El Dorado',
-    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
-    // TODO: replace with specific hospital names confirmed for Camino.
-    nearbyHospitals: [],
-  },
-  {
     name: 'Elverta',
     slug: 'elverta',
     county: 'Sacramento',
@@ -267,6 +259,14 @@ export const CITIES: City[] = [
     county: 'Sacramento',
     description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
     // TODO: replace with specific hospital names confirmed for Wilton.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Winters',
+    slug: 'winters',
+    county: 'Yolo',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Winters.
     nearbyHospitals: [],
   },
   {

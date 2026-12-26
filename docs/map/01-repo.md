@@ -24,7 +24,7 @@ says so on purpose. Don't "fix" the client back to env vars — Lovable regenera
 1. **`licenseGatePlugin`** — reads `assisted-living-sacramento-area.csv` (CCLD roster)
    and runs `auditLicenseClaims` (`src/utils/licenseAudit.ts`). **The build fails** if any
    facility shows a licence number not on the roster or whose roster address disagrees.
-   It also fails if an entry in `src/data/licenseCorrections.ts` is no longer needed.
+   It also fails if a listed licence is closed on the roster.
 2. **`sitemapPlugin`** — writes `public/sitemap.xml` from `src/utils/sitemapGenerator.ts`
    on every build. Never hand-edit the sitemap.
 3. `componentTagger` (Lovable) in dev only.
@@ -35,6 +35,7 @@ says so on purpose. Don't "fix" the client back to env vars — Lovable regenera
 npm run dev           # :8080
 npm run build         # runs licence gate + sitemap, must pass before any PR
 npm run test:matcher  # node --test scripts/*.test.mjs (CDSS matcher, lead classification/grouping/sorting)
+node scripts/refresh-roster.mjs <state export.csv>   # replaces the roster CSV; steps are in the script
 npm run import:cdss   # regenerates src/data/imported.generated.ts from the CSV
 ```
 
@@ -77,9 +78,8 @@ Facility data is **not** in Supabase. It is TypeScript compiled into the JS bund
 assisted-living-sacramento-area.csv   (CCLD roster export, source of truth for licences)
         │  node scripts/import-cdss.mjs
         ▼
-src/data/imported.generated.ts        IMPORTED_FACILITIES (742) + LICENSE_ENRICHMENT   ← never hand-edit
+src/data/imported.generated.ts        IMPORTED_FACILITIES (976) + LICENSE_ENRICHMENT   ← never hand-edit
 src/data/curated.ts                   CURATED_FACILITIES (24, hand-written, photos, 6 partners)
-src/data/licenseCorrections.ts        overrides applied LAST to curated records
         │
         ▼
 src/data/locations.ts                 locations = [...enrichedCurated, ...IMPORTED]  → 766

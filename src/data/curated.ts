@@ -25,6 +25,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.481,
     lng: -121.435,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -93,6 +94,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.4088,
     lng: -121.4301,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -153,6 +155,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.4835,
     lng: -121.4412,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -606,6 +609,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.5125,
     lng: -121.4119,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -645,6 +649,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.6136,
     lng: -121.5066,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -723,6 +728,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.4099,
     lng: -121.3846,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -767,6 +773,7 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.4091,
     lng: -121.3839,
     care_types: [
+      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
