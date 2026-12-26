@@ -66,6 +66,23 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
    facility records, the admin app and charting load on every page. Hurts LCP/INP on
    phones. Code-split admin and per-route data before adding more inventory.
 
+### Update 2026-12-26
+
+- Fixed in code: item 4 (SearchAction now uses `?search=`), item 5 (logo and share image are
+  absolute URLs to files that exist), item 6 (`noindex` on `/login` and `/admin`), item 8.
+- Facility pages used to render "Location not found" + `noindex` on their first paint because the
+  record was loaded in an effect. They now resolve during render. Keep it that way before
+  turning on any prerenderer, or it can cache the wrong state.
+- `/locations`: old `?filter=`, `?area=` and `?q=` links redirect to a working view, and URLs with
+  only tracking tags (utm, gclid...) stay indexable with the clean canonical. See
+  `src/lib/locationsParams.ts`.
+- Sitemap no longer emits `<lastmod>` (it was the build date on all URLs).
+- "License-verified" is not used as a claim about every listing. 919 of 922 listings match a state
+  licence record, 911 are marked current and 8 on probation. Unmatched: `bella-villa`,
+  `love-and-serenity-iii`, `love-and-serenity-of-vintage-park`.
+- Items 1 (raw HTML is the same shell for every URL) and 2 (unknown URLs return 200) are still
+  true on the live site.
+
 ## 4. Internal linking today
 
 - Global nav: Home, About, Assisted Living, Memory Care, Contact, a Communities dropdown
@@ -121,3 +138,12 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   480, folsom 260. Memory-care volume is thin — treat it as a section, not a matrix.
   Localized Sacramento SERPs are dominated by individual operators, not national
   aggregators, and differ from national data.
+
+### Search Console, US, 2026-09-25 to 2026-12-24
+
+1,144 clicks, 89.3K impressions, average position 24.2. 957 pages indexed, 75 not indexed, so
+indexing is not the bottleneck; ranking is. City pages (`/assisted-living/*`): 6,690 impressions,
+2 clicks, average position 49.9. For queries containing "assisted living sacramento", `/`
+averages 49.8 and `/assisted-living/sacramento` 52.5. This is much deeper than the DataForSEO
+national estimate above (#23 to #25). The clicks we can see come mostly from facility names.
+The Pages table only accounts for 137 of the 1,144 clicks, so treat page-level clicks as partial.

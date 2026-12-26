@@ -5,7 +5,9 @@ import { SITE_URL } from '../lib/constants';
 
 export const generateSitemap = () => {
   const baseUrl = SITE_URL;
-  const currentDate = new Date().toISOString().split('T')[0];
+
+  // No <lastmod>: it used to be the build date on every URL, which tells Google
+  // all pages changed on every deploy. Add it back only with real per-page dates.
 
   // Static pages with their priorities and change frequencies.
   // /communities is the hub that points to every city page — given its
@@ -80,7 +82,6 @@ export const generateSitemap = () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allPages.map(page => `  <url>
     <loc>${baseUrl}/${page.url}</loc>
-    <lastmod>${currentDate}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
   </url>`).join('\n')}

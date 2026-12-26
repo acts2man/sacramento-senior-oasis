@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -34,19 +34,17 @@ const FORM_ANCHOR_ID = 'facility-lead-form';
 
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const [location, setLocation] = useState<Facility | null>(null);
-  const [similarLocations, setSimilarLocations] = useState<Facility[]>([]);
+  // Derived during render, never in an effect. As state set by an effect, every
+  // valid profile first rendered "Location not found" with a noindex tag, and
+  // moving from a valid profile to an unknown id kept showing the old profile.
+  const location = useMemo(() => (id ? getLocationById(id) : undefined), [id]);
+  const similarLocations = useMemo(
+    () => getFeaturedLocations().filter(l => l.id !== id).slice(0, 3),
+    [id],
+  );
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
-    if (id) {
-      const locationData = getLocationById(id);
-      if (locationData) {
-        setLocation(locationData);
-        const featured = getFeaturedLocations().filter(l => l.id !== id);
-        setSimilarLocations(featured.slice(0, 3));
-      }
-    }
     setActiveImageIndex(0);
     window.scrollTo(0, 0);
   }, [id]);

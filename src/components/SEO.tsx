@@ -1,6 +1,6 @@
 
 import { Helmet } from 'react-helmet-async';
-import { BRAND_NAME } from '../lib/constants';
+import { BRAND_NAME, DEFAULT_OG_IMAGE, SITE_URL } from '../lib/constants';
 
 /**
  * Per-page head tags. This component is the ONLY place a canonical or a meta
@@ -72,7 +72,7 @@ const SEO = ({
   title,
   description,
   keywords,
-  ogImage = '/placeholder.svg',
+  ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
   canonical,
   appendBrand = true,
@@ -81,6 +81,10 @@ const SEO = ({
   const fullTitle = !appendBrand || title.includes(BRAND_NAME)
     ? title
     : `${title} | ${BRAND_NAME}`;
+  // Open Graph needs absolute URLs; facility photos can be site-relative paths.
+  const absoluteOgImage = /^https?:\/\//.test(ogImage)
+    ? ogImage
+    : `${SITE_URL}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`;
   
   return (
     <Helmet>
@@ -93,13 +97,14 @@ const SEO = ({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={ogType} />
-      <meta property="og:image" content={ogImage} />
+      <meta property="og:image" content={absoluteOgImage} />
+      {canonical && <meta property="og:url" content={canonical} />}
       
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={ogImage} />
+      <meta name="twitter:image" content={absoluteOgImage} />
       
       {/* Canonical URL */}
       {canonical && <link rel="canonical" href={canonical} />}

@@ -68,7 +68,6 @@ export interface LocalBusinessSchema extends SchemaThing {
   '@context': 'https://schema.org';
   '@type': 'LodgingBusiness';
   '@id': string;
-  additionalType?: string[];
   name: string;
   url: string;
   description?: string;

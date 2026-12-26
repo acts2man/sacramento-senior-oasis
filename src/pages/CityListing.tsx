@@ -118,10 +118,10 @@ const nearestCitiesWithListings = (currentSlug: string, max = 4): City[] => {
   return [...withListings, ...others].slice(0, max);
 };
 
-const buildFaqEntries = (city: City, mode: ListingMode, count: number, priceLow?: number, priceHigh?: number): FaqEntry[] => {
+const buildFaqEntries = (city: City, mode: ListingMode, count: number, pricedCount: number, priceLow?: number, priceHigh?: number): FaqEntry[] => {
   const careLabel = MODE_CONFIG[mode].careWordLower;
   const costAnswer = (priceLow && priceHigh)
-    ? `Among the ${count} communities currently listed in ${city.name}, monthly rates run from about ${formatPrice(priceLow)} to ${formatPrice(priceHigh)}. Final pricing depends on care level, room type, and current availability — our placement advisors can confirm what each community is quoting this week. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`
+    ? `Only ${pricedCount} of the ${count} ${MODE_CONFIG[mode].countNoun} we list in ${city.name} show a price, and those run from about ${formatPrice(priceLow)} to ${formatPrice(priceHigh)} a month. That is not a citywide average. Final pricing depends on care level, room type, and current availability — our placement advisors can confirm what each community is quoting this week. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`
     : `${city.name} ${careLabel} pricing varies by care level and room type. Our placement advisors track current rates across ${city.name} communities and can share what each one is quoting this week — no fee to families. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`;
 
   return [
@@ -137,7 +137,7 @@ const buildFaqEntries = (city: City, mode: ListingMode, count: number, priceLow?
     {
       question: `What is a Residential Care Facility for the Elderly (RCFE)?`,
       answer:
-        "RCFE is California's licensing category for non-medical assisted living, regulated by the Department of Social Services' Community Care Licensing Division (CDSS / CCLD). Every assisted living and memory care community on this directory is RCFE-licensed; you can verify any license by name on the CCLD facility search. For more, see our guide: What is an RCFE?",
+        "RCFE is California's licensing category for non-medical assisted living, regulated by the Department of Social Services' Community Care Licensing Division (CDSS / CCLD). Each listing here shows its license number and status when we have matched it to the state roster, and you can look up any home by name on the CCLD facility search. For more, see our guide: What is an RCFE?",
     },
     {
       question: `Does Medi-Cal cover assisted living in California?`,
@@ -360,7 +360,7 @@ const CityListing = ({ mode }: CityListingProps) => {
     // homepage at position 28. "Communities" survives in the H2 and body copy.
     title = page > 1
       ? `Assisted Living in ${city.name}, CA${pageSuffix}`
-      : `Assisted Living in ${city.name}, CA — ${count > 0 ? `Compare ${count} Facilities & Costs` : 'Facilities & Costs'}`;
+      : `Assisted Living in ${city.name}, CA — ${count > 0 ? `Compare ${count} Facilities${hasPriceData ? ' & Costs' : ''}` : 'Facilities & Costs'}`;
   } else {
     title = page > 1
       ? `Board & Care Homes in ${city.name}, CA${pageSuffix}`
@@ -373,11 +373,11 @@ const CityListing = ({ mode }: CityListingProps) => {
   let description: string;
   if (mode === 'assisted_living') {
     description = count > 0
-      ? `Compare ${count} assisted living communities in ${city.name}, CA — real costs, license-verified senior living, and a free local advisor for families.`
+      ? `Compare ${count} assisted living communities in ${city.name}, CA by ${hasPriceData ? 'price, ' : ''}size and state license status, with a free local advisor for families.`
       : `${city.name}, CA assisted living and senior living guide. License-verified communities across the Sacramento metro and a free local advisor for families.`;
   } else {
     description = count > 0
-      ? `Compare ${count} licensed board & care homes (RCFEs, capacity 6 or fewer) in ${city.name}, CA. License-verified small senior care homes with a free advisor.`
+      ? `Compare ${count} licensed board & care homes (RCFEs, capacity 6 or fewer) in ${city.name}, CA. See state license status for each home, with a free local advisor.`
       : `Board & care homes (small RCFEs) in ${city.name}, CA — license-verified residential care for the elderly with a free local advisor for families.`;
   }
 
@@ -400,7 +400,7 @@ const CityListing = ({ mode }: CityListingProps) => {
     'senior care homes',
   ].filter(Boolean))).join(', ');
 
-  const faqEntries = buildFaqEntries(city, mode, count, priceMin, priceMax);
+  const faqEntries = buildFaqEntries(city, mode, count, priceLows.length, priceMin, priceMax);
 
   // /assisted-living is a real hub page; /board-and-care-homes is not (yet).
   // Only link the care-type crumb, and only list it in the schema, when its
@@ -462,14 +462,15 @@ const CityListing = ({ mode }: CityListingProps) => {
                 {count > 0 ? (
                   <>
                     The directory lists <strong>{count}</strong>{' '}
-                    {mode === 'assisted_living' ? 'license-verified assisted living facilities' : 'board & care homes'} in{' '}
-                    {city.name}, CA — from six-resident board & care homes to larger senior living
-                    communities{allCareTypes.length > 0 && (
+                    {countNoun} in{' '}
+                    {city.name}, CA{mode === 'assisted_living' && smallHomeCount > 0 && smallHomeCount < count && (
+                      <> — from six-resident board & care homes to larger senior living communities</>
+                    )}{allCareTypes.length > 0 && (
                       <>, covering {allCareTypes.map(careTypeLabel).join(', ')}</>
                     )}.
                     {' '}{city.description} {mode === 'board_and_care'
-                      ? 'Board & care homes are small, license-verified residential care facilities for the elderly (RCFEs) with a maximum of 6 residents.'
-                      : 'Compare monthly costs, licensed capacity, care type, and current CA Community Care Licensing status side by side.'}
+                      ? 'Board & care homes are small, licensed residential care facilities for the elderly (RCFEs) with a maximum of 6 residents.'
+                      : `Compare ${hasPriceData ? 'published prices, ' : ''}licensed capacity, care type, and CA Community Care Licensing status side by side.`}
                   </>
                 ) : (
                   <>
@@ -701,7 +702,7 @@ const CityListing = ({ mode }: CityListingProps) => {
                 </p>
                 <ul className="mt-6 space-y-2 text-white/90 text-sm">
                   <li>· No fee to families. We're paid by the community when there's a match.</li>
-                  <li>· Every community we recommend is CA-licensed and currently verified.</li>
+                  <li>· Ask us for any home's state license number and status before you tour.</li>
                   <li>· Your information is shared only with our advisors — never sold.</li>
                 </ul>
               </div>
@@ -783,7 +784,7 @@ const ComparisonSnapshot = ({
   if (licensedCount > 0) {
     tiles.push({
       value: String(licensedCount),
-      label: 'with a current CA license',
+      label: 'marked current on the state roster',
     });
   }
 

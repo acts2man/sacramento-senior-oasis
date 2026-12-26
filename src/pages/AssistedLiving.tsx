@@ -1,24 +1,23 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Clock, Heart, Users, Home, CheckCircle, ArrowRight, Star, MapPin } from 'lucide-react';
+import { Shield, Clock, Heart, Users, Home, CheckCircle, ArrowRight, MapPin } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import LocationCard from '../components/LocationCard';
 import { locations } from '../data/locations';
-import type { Facility } from '../types/facility';
 import { SITE_URL } from '../lib/constants';
 import JsonLd from '../components/JsonLd';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/schema';
+import { topCitiesByInventory } from '../lib/cityInventory';
 
 const assistedLivingFacilities = locations.filter(f => f.care_types.includes('assisted_living'));
 
-const AssistedLiving = () => {
-  const [assistedLivingCommunities, setAssistedLivingCommunities] = useState<Facility[]>([]);
+// Real cities with live counts. This grid used to hardcode neighborhood counts
+// and link to /locations?area=..., a parameter nothing read.
+const topCities = topCitiesByInventory(8);
 
-  useEffect(() => {
-    setAssistedLivingCommunities(assistedLivingFacilities.slice(0, 6));
-  }, []);
+const AssistedLiving = () => {
+  const assistedLivingCommunities = assistedLivingFacilities.slice(0, 6);
 
   const assistedLivingFeatures = [
     {
@@ -80,40 +79,6 @@ const AssistedLiving = () => {
     }
   ];
 
-  const neighborhoods = [
-    { name: "Midtown Sacramento", count: 8 },
-    { name: "Carmichael", count: 12 },
-    { name: "Elk Grove", count: 15 },
-    { name: "Natomas", count: 6 }
-  ];
-
-  const testimonials = [
-    {
-      quote: "The assisted living community we chose has given my father the perfect balance of independence and support. The staff is wonderful.",
-      author: "Maria S.",
-      location: "Carmichael, CA"
-    },
-    {
-      quote: "Finding the right assisted living home seemed overwhelming, but this resource made it so much easier to compare our options.",
-      author: "Robert T.",
-      location: "Elk Grove, CA"
-    },
-    {
-      quote: "Mom loves her new home and has made so many friends. The care she receives is exceptional and gives our family peace of mind.",
-      author: "Linda K.",
-      location: "Midtown Sacramento, CA"
-    }
-  ];
-
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <>
       <SEO
@@ -145,13 +110,13 @@ const AssistedLiving = () => {
           <div className="container-custom relative z-10 h-full flex items-center">
             <div className="max-w-3xl text-white animate-fade-in">
               <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                Top-Rated Assisted Living in Sacramento, CA
+                Assisted Living in the Sacramento Area
               </h1>
               <p className="text-xl md:text-2xl mb-8 text-white/90 leading-relaxed animate-fade-in delay-500">
                 Compassionate care and independence — discover trusted assisted living homes near you.
               </p>
               <Link 
-                to="/locations?filter=assisted-living"
+                to="/locations"
                 className="btn-primary inline-flex items-center group transform hover:scale-105 transition-all duration-300 animate-scale-in delay-700"
               >
                 Explore Assisted Living Listings
@@ -227,7 +192,7 @@ const AssistedLiving = () => {
                   Featured Assisted Living Communities
                 </h2>
                 <p className="text-xl text-neutral-600">
-                  Explore top-rated assisted living facilities in the Sacramento area
+                  Explore licensed assisted living facilities in the Sacramento area
                 </p>
               </div>
               
@@ -245,7 +210,7 @@ const AssistedLiving = () => {
               
               <div className="text-center mt-12">
                 <Link 
-                  to="/locations?filter=assisted-living"
+                  to="/locations"
                   className="btn-outline inline-flex items-center group animate-fade-in delay-700"
                 >
                   View All Assisted Living Communities
@@ -261,32 +226,32 @@ const AssistedLiving = () => {
           <div className="container-custom">
             <div className="text-center mb-12 animate-fade-in">
               <h2 className="text-4xl font-bold text-senior-slate mb-4">
-                Assisted Living by Neighborhood
+                Assisted Living by City
               </h2>
               <p className="text-xl text-neutral-600">
-                Find assisted living options in your preferred Sacramento area
+                Compare licensed homes in the Sacramento-area cities with the most listings
               </p>
             </div>
             
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {neighborhoods.map((neighborhood, index) => (
+              {topCities.map((city, index) => (
                 <Link
-                  key={neighborhood.name}
-                  to={`/locations?area=${neighborhood.name.toLowerCase().replace(' ', '-')}`}
+                  key={city.slug}
+                  to={`/assisted-living/${city.slug}`}
                   className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 animate-slide-up group"
                   style={{ animationDelay: `${index * 100}ms` }}
                 >
                   <div className="flex items-center justify-between mb-4">
                     <MapPin size={24} className="text-senior-blue group-hover:text-senior-blue/80 transition-colors duration-300" />
                     <span className="bg-senior-blue/10 text-senior-blue px-3 py-1 rounded-full text-sm font-semibold">
-                      {neighborhood.count} homes
+                      {city.count} homes
                     </span>
                   </div>
                   <h3 className="text-lg font-bold text-senior-slate mb-2 group-hover:text-senior-blue transition-colors duration-300">
-                    {neighborhood.name}
+                    Assisted Living in {city.name}
                   </h3>
                   <p className="text-neutral-600 text-sm">
-                    View assisted living options in {neighborhood.name}
+                    Compare licensed homes in {city.name}, {city.county} County
                   </p>
                 </Link>
               ))}
@@ -337,45 +302,6 @@ const AssistedLiving = () => {
           </div>
         </section>
 
-        {/* Testimonials Section */}
-        <section className="py-16 bg-senior-light">
-          <div className="container-custom">
-            <div className="text-center mb-12 animate-fade-in">
-              <h2 className="text-4xl font-bold text-senior-slate mb-4">What Families Say</h2>
-              <p className="text-xl text-neutral-600">Real experiences from Sacramento families</p>
-            </div>
-            
-            <div className="max-w-4xl mx-auto">
-              <div className="bg-white rounded-2xl p-8 md:p-12 text-center animate-scale-in delay-300">
-                <div className="mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={24} className="inline-block text-coral-500 fill-coral-500 mx-1" />
-                  ))}
-                </div>
-                <blockquote className="text-xl md:text-2xl text-neutral-700 mb-8 leading-relaxed italic">
-                  "{testimonials[currentTestimonial].quote}"
-                </blockquote>
-                <div className="text-senior-blue font-semibold">
-                  — {testimonials[currentTestimonial].author}, {testimonials[currentTestimonial].location}
-                </div>
-                
-                <div className="flex justify-center mt-8 space-x-2">
-                  {testimonials.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentTestimonial(index)}
-                      className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                        index === currentTestimonial ? 'bg-senior-blue' : 'bg-neutral-300'
-                      }`}
-                      aria-label={`View testimonial ${index + 1}`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* CTA Footer */}
         <section className="py-16 bg-gradient-to-br from-senior-blue to-senior-blue/90 text-white">
           <div className="container-custom text-center">
@@ -387,7 +313,7 @@ const AssistedLiving = () => {
                 Start your search and discover compassionate assisted living options throughout Sacramento.
               </p>
               <Link 
-                to="/locations?filter=assisted-living"
+                to="/locations"
                 className="bg-white text-senior-blue hover:bg-neutral-100 font-bold py-4 px-8 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg inline-flex items-center group animate-scale-in delay-300"
               >
                 Search Sacramento Assisted Living Listings

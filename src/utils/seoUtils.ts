@@ -213,7 +213,7 @@ export const generatePageSEO = (pageName: string, customDescription?: string) =>
 
   const descriptions = {
     home: `${BRAND_SUFFIX} helps families compare assisted living, memory care, and board and care homes — with free placement advisors guiding the way.`,
-    locations: 'Browse our complete directory of senior living communities across Sacramento, CA. Compare assisted living, memory care, and independent living facilities with detailed information.',
+    locations: 'Browse our complete directory of senior living communities across Sacramento, CA. Compare assisted living, memory care, and small board & care homes, with license details for each.',
     about: `Learn about ${BRAND_SUFFIX}, your trusted resource for finding quality senior living communities throughout the Sacramento area. Expert guidance for families.`,
     contact: `Contact ${BRAND_SUFFIX} for personalized assistance finding the right senior living community. Free consultation and guidance for Sacramento area families.`
   };
