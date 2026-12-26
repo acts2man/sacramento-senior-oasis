@@ -119,6 +119,7 @@ test('family emails escape HTML and link to this lead', () => {
     assert.doesNotMatch(e.html, /<Villa>/);
     assert.match(e.html, new RegExp(`/next-steps/${lead.id}`));
     assert.match(e.text, new RegExp(`/next-steps/${lead.id}`));
+    assert.doesNotMatch(e.html + e.text + e.subject, /troy/i);
     assert.doesNotMatch(e.html + e.text + e.subject, /undefined|null|\[city\]/);
   }
 });
@@ -136,7 +137,7 @@ test('confirmation offers booking only when call times are open', () => {
   assert.match(confirmationEmail(lead, true).text, /Pick a time for a 15-minute call/);
   const closed = confirmationEmail(lead, false);
   assert.doesNotMatch(closed.text, /Pick a time/);
-  assert.match(closed.text, /We'll call you as soon as we can/);
+  assert.match(closed.text, /A senior advisor will call you as soon as possible/);
 });
 
 test('next-day email drops the questions link once they are answered', () => {

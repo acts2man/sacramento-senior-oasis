@@ -218,7 +218,7 @@ const CallPicker = ({ leadId, state }: { leadId: string; state: NextStepsState }
         </h2>
         <p className="mt-2 text-lg text-neutral-800 font-semibold">{formatCallTime(callAt)}</p>
         <p className="mt-2 text-neutral-700">
-          Troy will call you at the number you gave us. The call takes about 15 minutes.
+          A senior advisor will call you at the number you gave us. The call takes about 15 minutes.
           {emailed ? ' We also sent the details to your email.' : ''}
         </p>
         {days.length > 0 && (
@@ -235,7 +235,7 @@ const CallPicker = ({ leadId, state }: { leadId: string; state: NextStepsState }
       <section className={card} aria-labelledby="call-heading">
         <h2 id="call-heading" className="font-serif text-2xl font-bold text-neutral-800">We'll call you</h2>
         <p className="mt-2 text-neutral-700">
-          We'll call as soon as we can at the number you gave us.<CallUs />
+          A senior advisor will call as soon as possible at the number you gave us.<CallUs />
         </p>
       </section>
     );
@@ -291,7 +291,7 @@ const CallPicker = ({ leadId, state }: { leadId: string; state: NextStepsState }
         {slot ? `Book ${formatCallTime(slot).replace(' Pacific time', '')}` : 'Choose a time above'}
       </button>
       <p className="mt-4 text-sm text-neutral-600">
-        You don't have to book. We'll still call you as soon as we can.
+        You don't have to book. A senior advisor will still call you as soon as possible.
       </p>
     </section>
   );
@@ -346,7 +346,7 @@ const QuickQuestions = ({ leadId, state }: { leadId: string; state: NextStepsSta
         Have 2 minutes? Tell us a little more
       </h2>
       <p className="mt-2 text-neutral-700">
-        This is optional. Skip anything you'd rather talk about by phone. Only our care advisors see your answers.
+        This is optional. Skip anything you'd rather talk about by phone. Only our senior advisors see your answers.
       </p>
       <form onSubmit={submit} className="mt-6 space-y-7">
         {ASSESSMENT_QUESTIONS.map((q) => (
@@ -354,6 +354,7 @@ const QuickQuestions = ({ leadId, state }: { leadId: string; state: NextStepsSta
             key={q.id}
             question={q}
             value={answers[q.id]}
+            carriedOver={!state.answered && q.id in state.answers && answers[q.id] === state.answers[q.id]}
             onChange={(value) => setAnswers((prev) => ({ ...prev, [q.id]: value }))}
           />
         ))}
@@ -367,13 +368,22 @@ const QuickQuestions = ({ leadId, state }: { leadId: string; state: NextStepsSta
   );
 };
 
-const Question = ({ question: q, value, onChange }: {
+const Question = ({ question: q, value, carriedOver, onChange }: {
   question: AssessmentQuestion;
+  /** Filled in from the first form, and not changed since. */
+  carriedOver: boolean;
   value: string | string[] | undefined;
   onChange: (value: string | string[]) => void;
 }) => {
-  const helpId = q.help ? `q-${q.id}-help` : undefined;
-  const help = q.help && <p id={helpId} className="text-sm text-neutral-600 mb-2">{q.help}</p>;
+  const helpText = carriedOver
+    ? "Filled in from your request. Change it if it's not right."
+    : q.help;
+  const helpId = helpText ? `q-${q.id}-help` : undefined;
+  const help = helpText && (
+    <p id={helpId} className={`text-sm mb-2 ${carriedOver ? 'text-teal-800 font-medium' : 'text-neutral-600'}`}>
+      {helpText}
+    </p>
+  );
 
   if (q.type === 'text') {
     return (

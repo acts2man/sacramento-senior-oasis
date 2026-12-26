@@ -90,7 +90,7 @@ function render(
 <div style="padding:26px 28px 12px;font-size:16px;line-height:1.6;">
 <p ${p}>${esc(hello)}</p>
 ${html}
-<p ${p}>Troy<br>${BRAND}</p>
+<p ${p}>${BRAND}</p>
 </div>
 <div style="padding:16px 28px;border-top:1px solid #dfe6e6;font-size:13px;line-height:1.5;color:#526060;">
 <a href="${SITE_URL}" style="color:#0A5C5C;">sacramentoelderlycare.com</a>${
@@ -101,7 +101,7 @@ ${html}
 </div>
 </div>
 </body></html>`,
-    text: `${hello}\n\n${text}\n\nTroy\n${BRAND}\n${SITE_URL}\n${
+    text: `${hello}\n\n${text}\n\n${BRAND}\n${SITE_URL}\n${
       footer
         ? `\nYou got this email because you asked us about senior care.\nStop these emails: ${stopUrl(lead.id)}\n${address ? `${address}\n` : ""}`
         : ""
@@ -116,14 +116,14 @@ export function confirmationEmail(lead: FamilyLead, booking: boolean): Email {
   const facts: Block = {
     list: [
       "Our help is free for families.",
-      "We never sell your information. Only our care advisors see it.",
+      "We never sell your information. Only our senior advisors see it.",
       "We check each home's license with the California Department of Social Services.",
     ],
   };
   if (!booking) {
     return render(lead, "We got your request", [
       { p: thanks },
-      { p: "We'll call you as soon as we can at the number you gave us." },
+      { p: "A senior advisor will call you as soon as possible at the number you gave us." },
       { before: "Have 2 minutes?", link: "Tell us a little more before we talk", url: questionsUrl(lead.id) },
       facts,
       { p: "Have a question now? Just reply to this email." },
@@ -134,7 +134,7 @@ export function confirmationEmail(lead: FamilyLead, booking: boolean): Email {
     { p: "The best next step is a short phone call. In about 15 minutes, we can hear what's going on, answer your questions, and talk through which homes may fit." },
     { button: "Pick a time for a 15-minute call", url: nextStepsUrl(lead.id) },
     { before: "Have 2 minutes?", link: "Tell us a little more before we talk", url: questionsUrl(lead.id) },
-    { p: "You don't have to book a time. We'll still call you as soon as we can at the number you gave us." },
+    { p: "You don't have to book a time. A senior advisor will still call you as soon as possible at the number you gave us." },
     facts,
     { p: "Have a question now? Just reply to this email." },
   ]);
@@ -176,7 +176,7 @@ export function callBookedEmail(lead: FamilyLead, callAt: string, changed: boole
   const when = formatCallTime(callAt);
   const phone = lead.phone && /^[\d\s()+.x-]{7,30}$/i.test(lead.phone.trim()) ? lead.phone.trim() : null;
   return render(lead, `Your call is ${changed ? "now " : ""}set for ${when.replace(" Pacific time", "")}`, [
-    { p: `Troy will call you on ${when}${phone ? ` at ${phone}` : ""}. The call takes about 15 minutes.` },
+    { p: `A senior advisor will call you on ${when}${phone ? ` at ${phone}` : ""}. The call takes about 15 minutes.` },
     { p: "It helps to have these in mind, but don't worry if you're not sure:" },
     { list: ["What your loved one needs help with each day", "The area you'd like", "A rough monthly budget"] },
     { before: "Need a different time?", link: "Change your call", url: nextStepsUrl(lead.id) },

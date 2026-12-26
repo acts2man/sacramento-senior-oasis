@@ -12,6 +12,9 @@ What a family gets after sending an inquiry, and how it turns itself off.
 Shared wording, questions, and call-time logic live in `supabase/functions/_shared/`.
 The website and admin import the questions and time formatting from there too.
 
+Family-facing copy says "a senior advisor". Never use Troy's name in it (Troy,
+2026-12-26).
+
 ## Data
 
 - `lead_followups`: one row per lead (call time, answers, emails sent, why it stopped).
@@ -46,7 +49,7 @@ Order matters: emails must not link to a page that isn't live.
 4. Set hours and turn on booking, then deploy `notify-lead`:
    ```sql
    UPDATE public.directory_call_settings SET booking_enabled = true,
-     weekly_hours = '{"mon": [["09:00","17:00"]]}';  -- Troy's real hours
+     weekly_hours = '{"mon": [["09:00","17:00"]], "tue": [["09:00","17:00"]], "wed": [["09:00","17:00"]], "thu": [["09:00","17:00"]], "fri": [["09:00","17:00"]]}';
    ```
 5. Apply `20261226061000_lead_followups_cron.sql`, then set `mailing_address` and
    `followups_enabled = true`.

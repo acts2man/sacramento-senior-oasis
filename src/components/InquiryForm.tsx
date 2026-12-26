@@ -217,12 +217,12 @@ const InquiryForm = ({
               </Link>
             </p>
             <p className="mt-4 text-sm text-neutral-600">
-              You don't have to book. We'll still call you as soon as we can.
+              You don't have to book. A senior advisor will still call you as soon as possible.
             </p>
           </>
         ) : (
           <p className="mt-3 text-neutral-700 leading-relaxed">
-            We'll call you as soon as we can.
+            A senior advisor will call you as soon as possible.
           </p>
         )}
         <p className="mt-4 text-sm text-neutral-500">

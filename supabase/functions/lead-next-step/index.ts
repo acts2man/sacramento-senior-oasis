@@ -157,7 +157,7 @@ async function book(lead: Lead, followup: Followup, slot: unknown) {
         callAt,
         sequence,
         summary: "Call with Sacramento Assisted Living Directory",
-        description: "Troy will call you to talk about senior care options.",
+        description: "A senior advisor will call you to talk about senior care options.",
       }),
     }),
     sendEmail({
