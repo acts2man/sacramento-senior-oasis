@@ -4,6 +4,7 @@ export {
   buildWebsiteSchema,
   buildLocalBusinessSchema,
   buildItemListSchema,
+  buildPageListSchema,
   buildBreadcrumbSchema,
   buildArticleSchema,
   buildFaqSchema,

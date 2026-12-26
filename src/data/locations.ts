@@ -25,11 +25,21 @@ import { LICENSE_CORRECTIONS } from './licenseCorrections';
 // facility's licence number; both wrong numbers carried a CURRENT status that
 // masked an ON PROBATION licence at the real address. See licenseCorrections.ts
 // for the mechanism and for how to retire the file.
-const enrichedCurated: Facility[] = CURATED_FACILITIES.map((f) => ({
-  ...f,
-  ...LICENSE_ENRICHMENT[f.id],
-  ...LICENSE_CORRECTIONS[f.id],
-}));
+//
+// The importer tags every home licensed for six or fewer as board & care. The
+// same rule applies here, so curated homes appear on the board & care pages too.
+const withBoardAndCare = (f: Facility): Facility =>
+  f.capacity !== undefined && f.capacity <= 6 && !f.care_types.includes('board_and_care')
+    ? { ...f, care_types: ['board_and_care', ...f.care_types] }
+    : f;
+
+const enrichedCurated: Facility[] = CURATED_FACILITIES.map((f) =>
+  withBoardAndCare({
+    ...f,
+    ...LICENSE_ENRICHMENT[f.id],
+    ...LICENSE_CORRECTIONS[f.id],
+  }),
+);
 
 export const locations: Facility[] = [...enrichedCurated, ...IMPORTED_FACILITIES];
 

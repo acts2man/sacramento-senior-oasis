@@ -262,14 +262,6 @@ export const CITIES: City[] = [
     nearbyHospitals: [],
   },
   {
-    name: 'Tracy',
-    slug: 'tracy',
-    county: 'Sacramento',
-    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
-    // TODO: replace with specific hospital names confirmed for Tracy.
-    nearbyHospitals: [],
-  },
-  {
     name: 'Wilton',
     slug: 'wilton',
     county: 'Sacramento',

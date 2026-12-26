@@ -67,10 +67,12 @@ const Footer = () => {
                 <Link to="/memory-care" className="text-white/80 hover:text-white transition-colors">Memory Care</Link>
               </li>
               <li>
-                <Link to="/board-and-care-homes/sacramento" className="text-white/80 hover:text-white transition-colors">Board &amp; Care Homes</Link>
+                <Link to="/board-and-care-homes" className="text-white/80 hover:text-white transition-colors">Board &amp; Care Homes</Link>
               </li>
             </ul>
-            <h3 className="text-xl font-bold mt-8 mb-4">Family Guides</h3>
+            <h3 className="text-xl font-bold mt-8 mb-4">
+              <Link to="/guides" className="hover:underline underline-offset-4">Family Guides</Link>
+            </h3>
             <ul className="space-y-2">
               {GUIDE_LINKS.map(g => (
                 <li key={g.to}>
@@ -126,7 +128,7 @@ const Footer = () => {
               )}
               <li className="flex items-center">
                 <Mail size={20} className="mr-2 flex-shrink-0" />
-                <a href="mailto:care@sacramentoelderlycare.com" className="min-w-0 [overflow-wrap:anywhere] text-white/80 hover:text-white transition-colors">care@sacramentoelderlycare.com</a>
+                <a href="mailto:care@sacramentoelderlycare.com" className="min-w-0 [overflow-wrap:anywhere] text-white/80 hover:text-white transition-colors">care@<wbr />sacramentoelderlycare.com</a>
               </li>
             </ul>
           </div>

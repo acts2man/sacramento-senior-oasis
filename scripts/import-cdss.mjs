@@ -166,6 +166,10 @@ const EXCLUDED_LICENSES = new Set([
   // in commit faefed0 (2026). Reason not recorded in that commit; preserved
   // here so the removal survives regeneration. Confirm the reason and annotate.
   '345920060',
+  // Serenity Care Homes LLC, 2519 Neptune Court, Tracy. Removed by the owner
+  // (2026-12-26). The roster files it under Sacramento County, but Tracy is in
+  // San Joaquin County, outside the area this directory covers.
+  '342701404',
 ]);
 
 const STOPWORDS = new Set([

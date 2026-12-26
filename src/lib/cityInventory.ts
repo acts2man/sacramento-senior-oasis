@@ -53,26 +53,33 @@ export const CITIES_WITHOUT_INVENTORY: CityWithCount[] = CITIES_WITH_COUNTS
 export const topCitiesByInventory = (n: number): CityWithCount[] =>
   CITIES_WITH_INVENTORY.slice(0, n);
 
-/**
- * Group populated cities by county for the /communities hub. Counties are
- * ordered by aggregate community count, cities within each county by
- * count desc.
- */
-export const citiesGroupedByCounty = (): { county: string; cities: CityWithCount[] }[] => {
+type CountyGroup = { county: string; cities: CityWithCount[] };
+
+/** Counties by total count, and cities within each county by count, largest first. */
+const groupByCounty = (cities: CityWithCount[]): CountyGroup[] => {
   const buckets = new Map<string, CityWithCount[]>();
-  for (const c of CITIES_WITH_INVENTORY) {
+  for (const c of cities) {
     const arr = buckets.get(c.county) ?? [];
     arr.push(c);
     buckets.set(c.county, arr);
   }
+  const total = (g: CountyGroup) => g.cities.reduce((s, c) => s + c.count, 0);
   return Array.from(buckets.entries())
-    .map(([county, cities]) => ({ county, cities }))
-    .sort((a, b) => {
-      const totalA = a.cities.reduce((s, c) => s + c.count, 0);
-      const totalB = b.cities.reduce((s, c) => s + c.count, 0);
-      return totalB - totalA;
-    });
+    .map(([county, group]) => ({ county, cities: group }))
+    .sort((a, b) => total(b) - total(a));
 };
+
+/** Populated cities grouped by county, for the /communities hub. */
+export const citiesGroupedByCounty = (): CountyGroup[] => groupByCounty(CITIES_WITH_INVENTORY);
+
+/** Cities with board & care homes, counting only those homes. */
+export const boardAndCareCitiesByCounty = (): CountyGroup[] =>
+  groupByCounty(
+    CITIES
+      .map(c => ({ ...c, count: cityCareCounts(c.slug).boardAndCare }))
+      .filter(c => c.count > 0)
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+  );
 
 /** Total community count across all Tier-1 cities (matches locations.length). */
 export const totalCommunityCount = (): number =>
