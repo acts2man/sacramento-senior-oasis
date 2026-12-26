@@ -37,6 +37,7 @@ npm run build         # runs licence gate + sitemap, must pass before any PR
 npm run test:matcher  # node --test scripts/*.test.mjs (CDSS matcher, lead classification/grouping/sorting)
 node scripts/refresh-roster.mjs <state export.csv>   # replaces the roster CSV; steps are in the script
 node scripts/build-city-facts.mjs <state export.csv> <YYYY-MM-DD>   # after import-cdss.mjs: city inspection totals
+node scripts/build-inspections.mjs <state export.csv>   # after import-cdss.mjs: each home's visits, citations, complaints
 npm run import:cdss   # regenerates src/data/imported.generated.ts from the CSV
 ```
 

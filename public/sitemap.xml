@@ -471,11 +471,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/dragonfly-oasis-carehome-llc-the-antelope</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/evergreen-elder-care-antelope</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -552,6 +547,11 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/signature-living-on-story-ridge-way-antelope</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/dragonfly-oasis-carehome-llc-the-antelope</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -871,11 +871,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/elderly-inn-i-the-carmichael</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/emerald-senior-care-carmichael</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1031,22 +1026,12 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/oaks-at-garfield-the-carmichael</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/oltean-s-home-care-carmichael</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/palms-court-i-carmichael</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/palms-senior-living-llc-the-carmichael</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1106,22 +1091,37 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/splendor-of-carmichael-at-keane-llc-the-carmichael</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/splendor-of-carmichael-at-palm-llc-the-carmichael</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/sunny-bliss-carmichael</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/sunrise-assisted-living-of-carmichael-carmichael</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/elderly-inn-i-the-carmichael</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/oaks-at-garfield-the-carmichael</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/palms-senior-living-llc-the-carmichael</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/splendor-of-carmichael-at-keane-llc-the-carmichael</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/splendor-of-carmichael-at-palm-llc-the-carmichael</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1311,11 +1311,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/elderly-inn-iii-the-citrus-heights</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/elim-courte-citrus-heights</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1417,11 +1412,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/oakwood-meadows-assisted-living-citrus-heights</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/oars-at-greenback-lane-the-citrus-heights</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1531,6 +1521,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://sacramentoelderlycare.com/elderly-inn-iii-the-citrus-heights</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/oars-at-greenback-lane-the-citrus-heights</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://sacramentoelderlycare.com/sunrise-village-llc-the-citrus-heights</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1566,16 +1566,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/care-home-at-cottonwood-the-davis</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/care-home-at-spanish-bay-the-davis</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/carewell-at-pistachio-llc-davis</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1587,6 +1577,16 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/elderly-care-on-calmia-davis</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/care-home-at-cottonwood-the-davis</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/care-home-at-spanish-bay-the-davis</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1661,11 +1661,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/pavilion-at-el-dorado-hills-the-el-dorado-hills</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/queen-of-hearts-el-dorado-hills-el-dorado-hills</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1687,6 +1682,11 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/sunny-hill-home-care-el-dorado-hills</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/pavilion-at-el-dorado-hills-the-el-dorado-hills</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1886,11 +1886,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/commons-at-elk-grove-the-elk-grove</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/corina-elderly-home-2-elk-grove</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1952,11 +1947,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/four-seasons-home-care-2-elk-grove</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/gardens-at-laguna-springs-memory-care-the-elk-grove</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2096,17 +2086,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/meadows-senior-living-the-elk-grove</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/mina-s-senior-living-llc-elk-grove</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/monterey-the-elk-grove</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2226,6 +2206,26 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://sacramentoelderlycare.com/commons-at-elk-grove-the-elk-grove</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/gardens-at-laguna-springs-memory-care-the-elk-grove</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/meadows-senior-living-the-elk-grove</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/monterey-the-elk-grove</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://sacramentoelderlycare.com/tahoe-the-elk-grove</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -2337,16 +2337,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/crown-jewel-villa-fair-oaks</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/elderly-inn-ii-the-fair-oaks</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/elderly-inn-iv-the-fair-oaks</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2517,6 +2507,16 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/sunshine-care-home-fair-oaks</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/elderly-inn-ii-the-fair-oaks</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/elderly-inn-iv-the-fair-oaks</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3116,16 +3116,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/gold-home-2-the-orangevale</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/gold-home-the-orangevale</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/grace-home-ii-orangevale</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3197,6 +3187,16 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/shearwater-residence-orangevale</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/gold-home-the-orangevale</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/gold-home-2-the-orangevale</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3376,11 +3376,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/fountains-senior-care-second-llc-the-rocklin</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/grace-garden-home-care-rocklin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3422,11 +3417,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/par-place-senior-living-rocklin</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/pines-by-cogir-the-rocklin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3496,12 +3486,22 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/trinity-home-for-senior-rocklin</loc>
+    <loc>https://sacramentoelderlycare.com/fountains-senior-care-second-llc-the-rocklin</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/pines-by-cogir-the-rocklin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/villas-at-stanford-ranch-the-rocklin</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/trinity-home-for-senior-rocklin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3751,11 +3751,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/dream-house-senior-care-the-roseville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/edgewood-residential-care-roseville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3812,11 +3807,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/foothills-senior-care-roseville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/fountains-senior-care-the-roseville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3882,11 +3872,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/iris-home-care-roseville</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/ivy-at-blue-oaks-the-roseville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4171,6 +4156,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://sacramentoelderlycare.com/dream-house-senior-care-the-roseville</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/fountains-senior-care-the-roseville</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/ivy-at-blue-oaks-the-roseville</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://sacramentoelderlycare.com/terraces-of-roseville-the-roseville</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4447,11 +4447,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/chateau-arden-hills-sacramento</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/chateau-at-river-s-edge-the-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4766,11 +4761,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/levendi-estate-the-sacramento</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/light-house-natomas-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4842,11 +4832,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/marylou-s-home-care-sacramento</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/meadows-at-country-place-the-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -5166,6 +5151,31 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://sacramentoelderlycare.com/chateau-at-river-s-edge-the-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/levendi-estate-the-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/meadows-at-country-place-the-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/waterleaf-at-land-park-the-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/woodlake-the-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://sacramentoelderlycare.com/toscano-senior-living-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -5206,11 +5216,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/waterleaf-at-land-park-the-sacramento</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/waterview-residence-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -5232,11 +5237,6 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/wholesome-elderly-on-t-sacramento</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/woodlake-the-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -5306,11 +5306,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/californian-the-woodland</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/clover-home-woodland</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -5327,6 +5322,11 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/six-rose-s-senior-care-woodland</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/californian-the-woodland</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

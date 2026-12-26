@@ -10,6 +10,7 @@ import ExploreMore from '../components/community/ExploreMore';
 import SEO from '../components/SEO';
 import JsonLd from '../components/JsonLd';
 import TypicalCareServices from '../components/community/TypicalCareServices';
+import InspectionRecord, { HomeInContext } from '../components/community/InspectionRecord';
 import CostGuidance from '../components/community/CostGuidance';
 import DisclaimerAndClaim from '../components/community/DisclaimerAndClaim';
 import { getLocationById, getFeaturedLocations } from '../data/locations';
@@ -19,7 +20,6 @@ import { generateLocationSEO, CITY_ROLLUP_LINKS } from '../utils/seoUtils';
 import { DIRECTORY_PHONE, SITE_URL, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
 import { buildBreadcrumbSchema, buildLocalBusinessSchema } from '../lib/schema';
 import { careTypeLabel } from '../lib/careTypes';
-import { stateLicenseRecordUrl } from '../lib/stateLicense';
 import {
   MapPin,
   Mail,
@@ -29,7 +29,6 @@ import {
   Phone,
   ShieldCheck,
   AlertTriangle,
-  ExternalLink,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
@@ -255,6 +254,7 @@ const LocationDetail = () => {
               <div className="bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 className="text-2xl font-bold text-senior-slate mb-4">About {location.name}</h2>
                 <p className="text-neutral-700 leading-relaxed">{location.description}</p>
+                <HomeInContext facility={location} />
 
                 {location.owner_extended_description && (
                   <div className="mt-4 p-4 border border-teal-200 bg-teal-50 rounded-lg">
@@ -281,17 +281,20 @@ const LocationDetail = () => {
                 </div>
               </div>
 
+              {/* License panel — CDSS / Community Care Licensing transparency */}
+              {location.license_number && (
+                <LicensePanel facility={location} />
+              )}
+
+              {/* Visits, citations and complaints from the state's export */}
+              <InspectionRecord facility={location} />
+
               {/* Care services — category-level RCFE baseline OR owner-verified */}
               <TypicalCareServices facility={location} />
 
               {/* Cost guidance — regional reference / qualitative / owner-verified.
                   NEVER a fabricated per-home price. */}
               <CostGuidance facility={location} />
-
-              {/* License panel — CDSS / Community Care Licensing transparency */}
-              {location.license_number && (
-                <LicensePanel facility={location} />
-              )}
 
               {/* Map — only when we have real geo for this facility */}
               {Number.isFinite(location.lat) && Number.isFinite(location.lng) && (
@@ -316,7 +319,7 @@ const LocationDetail = () => {
                   <h2 className="text-2xl font-bold text-senior-slate mb-4">Featured communities</h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {featuredLocations.map((featured) => (
-                      <LocationCard key={featured.id} location={featured} />
+                      <LocationCard key={featured.id} location={featured} showDescription={false} />
                     ))}
                   </div>
                 </div>
@@ -378,7 +381,6 @@ const LocationDetail = () => {
 const LicensePanel = ({ facility }: { facility: Facility }) => {
   const isProbation = facility.license_status === 'on_probation';
   const isCurrent = facility.license_status === 'current';
-  const recordUrl = stateLicenseRecordUrl(facility.license_number);
 
   const dateLabel = facility.license_effective_date
     ? new Date(facility.license_effective_date + 'T00:00:00').toLocaleDateString('en-US', {
@@ -456,21 +458,6 @@ const LicensePanel = ({ facility }: { facility: Facility }) => {
           </div>
         )}
       </dl>
-
-      <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
-        <a
-          href={recordUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-teal-700 hover:text-teal-800"
-        >
-          See inspections and citations on the state&apos;s site
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
-        <Link to="/guides/check-assisted-living-license" className="text-teal-700 hover:text-teal-800">
-          How to read the record
-        </Link>
-      </p>
     </div>
   );
 };
