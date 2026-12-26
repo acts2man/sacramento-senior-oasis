@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import GuideArticle from '../components/GuideArticle';
 import type { FaqEntry } from '../lib/schema';
+import { STATE_LICENSE_SEARCH_URL } from '../lib/stateLicense';
 
 const PUBLISHED = '2026-05-22';
-const MODIFIED = '2026-05-22';
+const MODIFIED = '2026-12-26';
 
 const faqEntries: FaqEntry[] = [
   {
@@ -19,7 +20,7 @@ const faqEntries: FaqEntry[] = [
   {
     question: 'How do I verify a facility\'s RCFE license?',
     answer:
-      "Use the CDSS Community Care Licensing facility search at cdss.ca.gov/inforesources/community-care-licensing. You can look up any California RCFE by name or license number and see its current license status, capacity, and inspection/citation history. Verifying the license is a basic step before touring or moving in.",
+      "Use the state's free facility search at ccld.dss.ca.gov/carefacilitysearch. Choose “Elderly Assisted Living,” then search by name, city or license number to see the home's license status, capacity, inspections and citations. Verifying the license is a basic step before touring or moving in.",
   },
   {
     question: 'What does an RCFE license actually cover?',
@@ -37,9 +38,9 @@ const WhatIsAnRcfeGuide = () => (
   <GuideArticle
     slug="what-is-an-rcfe"
     section="guides"
-    title="What Is an RCFE? California's Senior Care License Explained"
-    metaDescription="An RCFE is a California-licensed senior care home. Learn what RCFE means, what the license covers, and how to verify any community's current license status."
-    h1="What Is an RCFE? California's Senior Care License Explained"
+    title="RCFE Meaning: What Is an RCFE in California?"
+    metaDescription="RCFE means Residential Care Facility for the Elderly, California's assisted living license. See what it covers and how it differs from a nursing home."
+    h1="RCFE meaning: what is an RCFE in California?"
     datePublished={PUBLISHED}
     dateModified={MODIFIED}
     faqEntries={faqEntries}
@@ -50,17 +51,17 @@ const WhatIsAnRcfeGuide = () => (
     intro={
       <>
         <p>
-          <strong>RCFE stands for Residential Care Facility for the Elderly.</strong>{' '}
-          It is California's licensing category for non-medical senior care homes — what
-          most families call assisted living, memory care, or board and care. Every
-          legitimate community of that type in California holds an RCFE license issued
-          by the state.
+          <strong>RCFE means Residential Care Facility for the Elderly.</strong> It is the
+          California state license for homes that give older adults a room, meals, supervision,
+          and help with daily tasks such as bathing, dressing, and medications. An RCFE is not a
+          nursing home.
         </p>
         <p>
-          If you are choosing a community for a parent or relative, the RCFE license
-          status is one of the most useful facts you can know about it. This guide
-          explains what the license means, what it covers, and how to verify any
-          community in California in a few minutes.
+          If you are looking at assisted living, memory care, or a board and care home in
+          California, you are almost always looking at an RCFE. A six-bedroom house and a
+          200-resident community can hold the same license. This guide explains what the license
+          covers, how an RCFE differs from other kinds of care, and how to check one before you
+          visit.
         </p>
       </>
     }
@@ -69,8 +70,8 @@ const WhatIsAnRcfeGuide = () => (
     <p>
       RCFE is the acronym for <strong>Residential Care Facility for the Elderly</strong>.
       It is the formal name used in California's Health and Safety Code for a
-      non-medical residential setting that provides care and supervision to adults age 60
-      and over (with limited exceptions for younger adults with similar care needs).
+      non-medical home that provides care and supervision mainly to people age 60 and over.
+      State rules allow some younger residents if their needs fit with everyone else's.
     </p>
     <p>
       The license is issued by the{' '}
@@ -135,15 +136,46 @@ const WhatIsAnRcfeGuide = () => (
       CDSS Community Care Licensing before relying on a marketing description.
     </p>
 
+    <h2 id="rcfe-vs-nursing-home">RCFE vs. nursing home and other care</h2>
+    <p>
+      Families often hear several names for what sounds like the same thing. The license tells
+      you which kind of care a place is allowed to give.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>What people call it</th>
+          <th>License</th>
+          <th>Who it is for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Assisted living, memory care, board and care</td>
+          <td>RCFE, from the Department of Social Services</td>
+          <td>Older adults who need daily help but not round-the-clock nursing</td>
+        </tr>
+        <tr>
+          <td>Nursing home</td>
+          <td>Skilled nursing facility, from the Department of Public Health</td>
+          <td>People who need nursing care or rehab after a hospital stay</td>
+        </tr>
+        <tr>
+          <td>Adult residential facility (ARF)</td>
+          <td>ARF, from the Department of Social Services</td>
+          <td>Adults ages 18 to 59 who need daily help</td>
+        </tr>
+      </tbody>
+    </table>
+
     <h2 id="sizes">RCFEs vary widely in size</h2>
     <p>
       The license category covers buildings that look almost nothing like each other.
       Each RCFE's exact licensed capacity is set by its individual CDSS license — from
       small <strong>six-resident board and care homes</strong> in a converted
       single-family house, to large <strong>communities serving a hundred or more
-      residents</strong> in a purpose-built apartment building. Every facility on this
-      directory lists its actual licensed capacity pulled from CDSS data, so you can see
-      the real number rather than rely on a tier estimate.
+      residents</strong> in a purpose-built apartment building. When we match a home to
+      the state list, its page here shows the number of residents its license allows.
     </p>
     <p>
       Both ends of the size spectrum hold the same RCFE license; the experience is very
@@ -160,31 +192,25 @@ const WhatIsAnRcfeGuide = () => (
     </p>
     <ol>
       <li>
-        Go to the{' '}
-        <a
-          href="https://www.cdss.ca.gov/inforesources/community-care-licensing"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          CDSS Community Care Licensing
+        Open the state's{' '}
+        <a href={STATE_LICENSE_SEARCH_URL} target="_blank" rel="noopener noreferrer">
+          facility search
         </a>{' '}
-        site and find the facility search.
+        and choose <strong>Elderly Assisted Living</strong>.
       </li>
       <li>
-        Search by facility name, license number, or address. Each RCFE has a 9-digit
-        license number (e.g., 347xxxxxx).
+        Search by name, street, city, or ZIP code, or enter the nine-digit facility number,
+        which is the license number.
       </li>
       <li>
-        Review the facility's <strong>license status</strong> (current, on probation,
-        closed, pending), capacity, capacity-vs-occupancy, and the public{' '}
-        <strong>inspection and citation history</strong>.
+        Check the <strong>license status</strong>, the licensed capacity, and the{' '}
+        <strong>inspections, citations, and complaints</strong>.
       </li>
     </ol>
     <p>
-      Every facility listed on Sacramento Assisted Living Directory shows the CDSS license
-      number and status on its detail page so you can verify it without leaving the
-      site, but it's still worth confirming directly with the state before signing a
-      residency agreement. Our guide to{' '}
+      Home pages on this site show the license number and link to the state's own record when
+      we have matched the license. Check the state record yourself before you sign an
+      agreement. Our guide to{' '}
       <Link to="/guides/check-assisted-living-license">
         checking an assisted living license
       </Link>{' '}
@@ -194,7 +220,7 @@ const WhatIsAnRcfeGuide = () => (
     <div className="guide-callout">
       <p>
         <strong>Red flag to watch for:</strong> a community that won't share its license
-        number, or whose license status is anything other than &quot;current.&quot;
+        number, or whose status on the state site is anything other than &quot;Licensed.&quot;
         Active probation or unresolved serious citations are reasons to ask hard
         questions or move on.
       </p>
