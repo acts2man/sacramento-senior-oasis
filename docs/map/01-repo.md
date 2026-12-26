@@ -24,7 +24,7 @@ says so on purpose. Don't "fix" the client back to env vars — Lovable regenera
 1. **`licenseGatePlugin`** — reads `assisted-living-sacramento-area.csv` (CCLD roster)
    and runs `auditLicenseClaims` (`src/utils/licenseAudit.ts`). **The build fails** if any
    facility shows a licence number not on the roster or whose roster address disagrees.
-   It also fails if an entry in `src/data/licenseCorrections.ts` is no longer needed.
+   It also fails if a listed licence is closed on the roster.
 2. **`sitemapPlugin`** — writes `public/sitemap.xml` from `src/utils/sitemapGenerator.ts`
    on every build. Never hand-edit the sitemap.
 3. `componentTagger` (Lovable) in dev only.
@@ -35,6 +35,8 @@ says so on purpose. Don't "fix" the client back to env vars — Lovable regenera
 npm run dev           # :8080
 npm run build         # runs licence gate + sitemap, must pass before any PR
 npm run test:matcher  # node --test scripts/*.test.mjs (CDSS matcher, lead classification/grouping/sorting)
+node scripts/refresh-roster.mjs <state export.csv>   # replaces the roster CSV; steps are in the script
+node scripts/build-city-facts.mjs <state export.csv> <YYYY-MM-DD>   # after import-cdss.mjs: city inspection totals
 npm run import:cdss   # regenerates src/data/imported.generated.ts from the CSV
 ```
 
@@ -50,11 +52,12 @@ throwaway local Postgres (see `AGENTS.md`).
 | `/locations` | `pages/Locations.tsx` | yes; `?search=` → `noindex,follow` | Full list + on-site search |
 | `/assisted-living` | `pages/AssistedLiving.tsx` | yes | Care-type overview |
 | `/memory-care` | `pages/MemoryCare.tsx` | yes | Lists facilities tagged `memory_care` — only curated records carry it today |
-| `/assisted-living/:citySlug` (+ `/page/:n`) | `pages/CityListing.tsx` mode `assisted_living` | yes | Money pages. 24 per page |
+| `/assisted-living/:citySlug` (+ `/page/:n`) | `pages/CityListing.tsx` mode `assisted_living` | yes | Money pages. 24 per page. Page one adds size, ZIP, inspection, cost and public-help sections (`components/city/CityFacts.tsx`, `data/cityGuides.ts`, `data/localHelp.ts`) |
 | `/board-and-care-homes/:citySlug` (+ `/page/:n`) | `CityListing` mode `board_and_care` | yes | Only emitted in sitemap if city has board & care inventory |
 | `/senior-living/:citySlug` | redirect | no | 301 → `/assisted-living/:citySlug` (`_redirects` + client `Navigate`) |
 | `/guides/assisted-living-vs-memory-care` | `AssistedLivingVsMemoryCareGuide` | yes | via `GuideArticle` |
 | `/guides/what-is-an-rcfe` | `WhatIsAnRcfeGuide` | yes | |
+| `/guides/check-assisted-living-license` | `CheckLicenseGuide` | yes | Profiles link to it and to the state's own record (`src/lib/stateLicense.ts`) |
 | `/guides/board-and-care-vs-assisted-living` | `BoardAndCareVsAssistedLivingGuide` | yes | |
 | `/resources/medi-cal-and-assisted-living` | `MediCalAndAssistedLivingGuide` | yes | |
 | `/about`, `/contact` | | yes | Contact has the main `InquiryForm` |
@@ -76,9 +79,8 @@ Facility data is **not** in Supabase. It is TypeScript compiled into the JS bund
 assisted-living-sacramento-area.csv   (CCLD roster export, source of truth for licences)
         │  node scripts/import-cdss.mjs
         ▼
-src/data/imported.generated.ts        IMPORTED_FACILITIES (742) + LICENSE_ENRICHMENT   ← never hand-edit
-src/data/curated.ts                   CURATED_FACILITIES (24, hand-written, photos, 6 partners)
-src/data/licenseCorrections.ts        overrides applied LAST to curated records
+src/data/imported.generated.ts        IMPORTED_FACILITIES (976) + LICENSE_ENRICHMENT   ← never hand-edit
+src/data/curated.ts                   CURATED_FACILITIES (16, hand-written, photos, 3 partners)
         │
         ▼
 src/data/locations.ts                 locations = [...enrichedCurated, ...IMPORTED]  → 766
@@ -112,7 +114,7 @@ src/data/cities.ts                    23 city records: name, slug, county, descr
 | `SEO.tsx` | every page | Only place a title/description/canonical/robots tag may be set |
 | `JsonLd.tsx` | every page | Emits one `<script type="application/ld+json">`, escapes `<` |
 | `lib/schema/builders.ts` | pages | Organization, WebSite, LodgingBusiness, ItemList, BreadcrumbList, Article, FAQPage |
-| `utils/seoUtils.ts` | LocationDetail, About, Contact, Locations | Per-facility title/description overrides (24 curated), `CITY_ROLLUP_LINKS`, generic page SEO |
+| `utils/seoUtils.ts` | LocationDetail, About, Contact, Locations | Per-facility title/description overrides (23 curated), `CITY_ROLLUP_LINKS`, generic page SEO |
 | `InquiryForm.tsx` | Contact, CityListing, LocationDetail | Lead capture → `leads` insert → `notify-lead` invoke |
 | `ClaimListingDialog.tsx` (via `community/DisclaimerAndClaim.tsx`) | LocationDetail | Owner claim → `claim_requests` insert → `notify-claim` invoke |
 | `Header.tsx`, `CommunitiesNavDropdown.tsx`, `Footer.tsx` | every page | Global nav: Home, About, Assisted Living, Memory Care, Contact, Communities dropdown (top cities by inventory), footer popular cities |

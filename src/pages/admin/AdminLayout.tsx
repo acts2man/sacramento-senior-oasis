@@ -6,6 +6,7 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SEO from "@/components/SEO";
 
 export default function AdminLayout() {
   const { session, isAdmin, loading, signOut } = useAuth();
@@ -60,6 +61,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-neutral-900 text-neutral-100">
+      <SEO title="Admin" description="Directory administration." noindex />
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <AdminTopbar newLeadCount={newLeadCount} />

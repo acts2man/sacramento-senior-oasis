@@ -1,13 +1,11 @@
 
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Clock, Heart, Users, Brain, CheckCircle, ArrowRight, Star } from 'lucide-react';
+import { Shield, Clock, Heart, Users, Brain, CheckCircle, ArrowRight } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import LocationCard from '../components/LocationCard';
 import { locations } from '../data/locations';
-import type { Facility } from '../types/facility';
 import { SITE_URL } from '../lib/constants';
 import JsonLd from '../components/JsonLd';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/schema';
@@ -15,11 +13,7 @@ import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/schema';
 const memoryCareFacilities = locations.filter(f => f.care_types.includes('memory_care'));
 
 const MemoryCare = () => {
-  const [memoryCareCommunities, setMemoryCareCommunities] = useState<Facility[]>([]);
-
-  useEffect(() => {
-    setMemoryCareCommunities(memoryCareFacilities.slice(0, 6));
-  }, []);
+  const memoryCareCommunities = memoryCareFacilities.slice(0, 6);
 
   const features = [
     {
@@ -81,33 +75,6 @@ const MemoryCare = () => {
     }
   ];
 
-  const testimonials = [
-    {
-      quote: "The staff at our chosen memory care facility treats my mother with such dignity and compassion. We couldn't have made a better choice.",
-      author: "Sarah M.",
-      location: "Sacramento, CA"
-    },
-    {
-      quote: "Finding the right memory care home seemed overwhelming, but this resource helped us compare options and find the perfect fit for Dad.",
-      author: "Michael R.",
-      location: "Elk Grove, CA"
-    },
-    {
-      quote: "The peace of mind knowing Mom is safe and engaged in meaningful activities every day is priceless.",
-      author: "Jennifer L.",
-      location: "Natomas, CA"
-    }
-  ];
-
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <>
       <SEO
@@ -145,7 +112,7 @@ const MemoryCare = () => {
                 Discover trusted memory care communities that support dignity, safety, and peace of mind.
               </p>
               <Link 
-                to="/locations?filter=memory-care"
+                to="/locations?care_type=memory_care"
                 className="btn-primary inline-flex items-center group transform hover:scale-105 transition-all duration-300 animate-scale-in delay-700"
               >
                 Browse Memory Care Homes
@@ -221,7 +188,7 @@ const MemoryCare = () => {
                   Featured Memory Care Communities
                 </h2>
                 <p className="text-xl text-neutral-600">
-                  Explore top-rated memory care facilities in the Sacramento area
+                  Explore homes listed for memory care in the Sacramento area
                 </p>
               </div>
               
@@ -239,7 +206,7 @@ const MemoryCare = () => {
               
               <div className="text-center mt-12">
                 <Link 
-                  to="/locations?filter=memory-care"
+                  to="/locations?care_type=memory_care"
                   className="btn-outline inline-flex items-center group animate-fade-in delay-700"
                 >
                   View All Memory Care Communities
@@ -293,45 +260,6 @@ const MemoryCare = () => {
           </div>
         </section>
 
-        {/* Testimonials Section */}
-        <section className="py-16 bg-white">
-          <div className="container-custom">
-            <div className="text-center mb-12 animate-fade-in">
-              <h2 className="text-4xl font-bold text-senior-slate mb-4">What Families Say</h2>
-              <p className="text-xl text-neutral-600">Real experiences from Sacramento families</p>
-            </div>
-            
-            <div className="max-w-4xl mx-auto">
-              <div className="bg-senior-light rounded-2xl p-8 md:p-12 text-center animate-scale-in delay-300">
-                <div className="mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={24} className="inline-block text-coral-500 fill-coral-500 mx-1" />
-                  ))}
-                </div>
-                <blockquote className="text-xl md:text-2xl text-neutral-700 mb-8 leading-relaxed italic">
-                  "{testimonials[currentTestimonial].quote}"
-                </blockquote>
-                <div className="text-senior-blue font-semibold">
-                  — {testimonials[currentTestimonial].author}, {testimonials[currentTestimonial].location}
-                </div>
-                
-                <div className="flex justify-center mt-8 space-x-2">
-                  {testimonials.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentTestimonial(index)}
-                      className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                        index === currentTestimonial ? 'bg-senior-blue' : 'bg-neutral-300'
-                      }`}
-                      aria-label={`View testimonial ${index + 1}`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* CTA Footer */}
         <section className="py-16 bg-gradient-to-br from-senior-blue to-senior-blue/90 text-white">
           <div className="container-custom text-center">
@@ -343,7 +271,7 @@ const MemoryCare = () => {
                 Start your search today and discover compassionate memory care options throughout Sacramento.
               </p>
               <Link 
-                to="/locations?filter=memory-care"
+                to="/locations?care_type=memory_care"
                 className="bg-white text-senior-blue hover:bg-neutral-100 font-bold py-4 px-8 rounded-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg inline-flex items-center group animate-scale-in delay-300"
               >
                 Search Sacramento Memory Care Listings

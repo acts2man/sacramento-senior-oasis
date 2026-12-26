@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * CDSS RCFE import — one-time / re-runnable build tool.
+ * CDSS RCFE import — re-runnable build tool. Refresh the roster first with
+ * scripts/refresh-roster.mjs.
  *
  * Reads `assisted-living-sacramento-area.csv` (CA Community Care Licensing
  * Division RCFE roster for the Sacramento + Placer regions), and writes:
@@ -102,8 +103,23 @@ const titleCaseName = (s) => {
   out = out.replace(/\bRcfe\b/g, 'RCFE');
   out = out.replace(/\bUsa\b/g, 'USA');
   out = out.replace(/\bAcc\b/g, 'ACC');
+  // "A1SENIOR" and "7184LUDLOW" lose their inner capital in titleCase.
+  out = out.replace(/(\d)(?!(?:st|nd|rd|th)\b)([a-z]{3,})/g, (_, d, w) => d + w[0].toUpperCase() + w.slice(1));
   return out;
 };
+
+/**
+ * The name shown to families. "WOODLAKE, THE" becomes "The Woodlake" and small
+ * words go lower case. Page addresses are still built from titleCaseName, so
+ * changing this never changes a URL.
+ */
+export const displayName = (titled) =>
+  titled
+    .replace(/^(.*), The$/, 'The $1')
+    .replace(/(?<=\S )(And|At|By|For|In|Of|On|The|To)(?= \S)/g, (w) => w.toLowerCase())
+    .replace(/([-:] )(the)\b/g, (_, p) => `${p}The`)
+    .replace(/\bMc([a-z])/g, (_, c) => `Mc${c.toUpperCase()}`)
+    .replace(/\b(Vi|Vii|Viii|Ix)\b/g, (m) => m.toUpperCase());
 
 const CITY_TYPOS = {
   SACRAMNETO: { city: 'Sacramento' },
@@ -166,6 +182,10 @@ const EXCLUDED_LICENSES = new Set([
   // in commit faefed0 (2026). Reason not recorded in that commit; preserved
   // here so the removal survives regeneration. Confirm the reason and annotate.
   '345920060',
+  // Serenity Care Homes LLC, 2519 Neptune Court, Tracy. Removed by the owner
+  // (2026-12-26). The roster files it under Sacramento County, but Tracy is in
+  // San Joaquin County, outside the area this directory covers.
+  '342701404',
 ]);
 
 const STOPWORDS = new Set([
@@ -677,12 +697,12 @@ function main() {
   const ci = (n) => header.indexOf(n);
   const data = rows.slice(1).filter((r) => r.length > 1);
 
-  // 1. Filter LICENSED + ON PROBATION, no closed_date, minus explicit exclusions.
+  // 1. Filter LICENSED + ON PROBATION, minus explicit exclusions. Status decides:
+  //    a few licensed homes carry a closed date left over from the previous owner.
   const inScope = data.filter((r) => {
     const status = r[ci('facility_status')];
-    const closed = r[ci('closed_date')];
     if (EXCLUDED_LICENSES.has(r[ci('facility_number')])) return false;
-    return (status === 'LICENSED' || status === 'ON PROBATION') && !closed;
+    return status === 'LICENSED' || status === 'ON PROBATION';
   });
 
   // 2. Curated summaries for dedupe.
@@ -790,9 +810,20 @@ function main() {
     }
   }
 
+  // The state sometimes shows two active licences for one home, usually while an
+  // ownership change settles. Same name and address: keep the newest licence.
+  const newestByHome = new Map();
+  for (const rec of importedRaw) {
+    const key = `${normNameKey(rec.facilityName)}|${normAddress(rec.streetAddress)}|${rec.zip}`;
+    const age = (x) => `${x.license_effective_date ?? ''}|${x.license_number}`;
+    const prev = newestByHome.get(key);
+    if (!prev || age(rec) > age(prev)) newestByHome.set(key, rec);
+  }
+  const uniqueHomes = [...newestByHome.values()];
+
   // 4. Stable, unique slug per imported facility.
   const usedIds = new Set(curatedSummaries.map((c) => c.id));
-  const finalImported = importedRaw.map((rec) => {
+  const finalImported = uniqueHomes.map((rec) => {
     const baseSlug = slugify(`${rec.facilityName}-${rec.city}`);
     let id = baseSlug;
     let n = 2;
@@ -802,10 +833,11 @@ function main() {
     }
     usedIds.add(id);
 
+    const name = displayName(rec.facilityName);
     const license_year = yearOf(rec.license_effective_date);
     const { description, description_short } = buildDescriptions({
       id,
-      name: rec.facilityName,
+      name,
       city: rec.city,
       county: rec.county,
       capacity: rec.capacity,
@@ -818,7 +850,7 @@ function main() {
 
     return {
       id,
-      name: rec.facilityName,
+      name,
       street_address: rec.streetAddress,
       city: rec.city,
       ...(rec.neighborhood ? { neighborhood: rec.neighborhood } : {}),

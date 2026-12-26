@@ -66,21 +66,59 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
    facility records, the admin app and charting load on every page. Hurts LCP/INP on
    phones. Code-split admin and per-route data before adding more inventory.
 
+### Update 2026-12-26
+
+- Fixed in code: item 4 (SearchAction now uses `?search=`), item 5 (logo and share image are
+  absolute URLs to files that exist), item 6 (`noindex` on `/login` and `/admin`), item 8.
+- Facility pages used to render "Location not found" + `noindex` on their first paint because the
+  record was loaded in an effect. They now resolve during render. Keep it that way before
+  turning on any prerenderer, or it can cache the wrong state.
+- `/locations`: old `?filter=`, `?area=` and `?q=` links redirect to a working view, and URLs with
+  only tracking tags (utm, gclid...) stay indexable with the clean canonical. See
+  `src/lib/locationsParams.ts`.
+- Sitemap no longer emits `<lastmod>` (it was the build date on all URLs).
+- "License-verified" is not used as a claim about every listing: licences change after the roster
+  export. The roster is the state's list of 2026-12-20: 997 listings, all with a matched licence.
+  Seven curated homes show no licence because the state closed theirs in 2025; five have a new
+  operator and name, held in `EXCLUDED_LICENSES` until Troy confirms. Refresh it every month or so
+  with `scripts/refresh-roster.mjs`, then add 301s for renamed homes and 404s for closed ones.
+- Two homes were renamed to their licensed names (Troy, 2026-12-26) and their old URLs 301 to the
+  new ones: `bella-villa` and `love-and-serenity-of-vintage-park`. `love-and-serenity-iii` was
+  removed and returns a 404. The one Tracy home (outside the area) and its city pages were removed
+  the same day; its licence is in `EXCLUDED_LICENSES` in the importer. See `public/_redirects`.
+- **Prerender is on** (Netlify extension, 2026-12-26, "Skip user-agents supporting JavaScript" off).
+  Google, Bing, Apple, AI and social crawlers get the finished page; visitors still get the app.
+  Check with a Googlebot user agent and look for the `x-prerendered` response header. This closes
+  item 1 for crawlers. Item 2 is partly open: unknown URLs still return 200, now with `noindex`.
+- Facility profiles do not show citation or complaint counts for the home, only a link to its state
+  record. Troy decided this on 2026-12-26; don't add counts without asking. Titles read
+  "Name, City: Size & License Details" unless `customLocationSEO` sets one. Shown names come from
+  `displayName` in the importer; URLs still come from the roster's spelling, so they do not move.
+
 ## 4. Internal linking today
 
 - Global nav: Home, About, Assisted Living, Memory Care, Contact, a Communities dropdown
-  (top cities by inventory + Sacramento board & care). **Guides are not in the header
-  or footer.**
-- Homepage links to featured communities, care types and cities.
+  (top cities by inventory + Sacramento board & care). The footer links the four family
+  guides, their hub and the top 10 cities on every page.
+- Homepage links to featured communities, care types and cities. The assisted living and board &
+  care cards open the **Sacramento** pages, so each phrase points at one URL.
 - `/communities` hub links every populated city.
-- City pages link to facilities (paged), nearby cities, the other care-type variant,
-  `/contact`, the Medi-Cal resource.
+- `/board-and-care-homes` hub links every city with small homes. It targets the region; "in
+  Sacramento" belongs to `/board-and-care-homes/sacramento`. Menus and the footer link the hub.
+- `/guides` hub lists all five guides and is their breadcrumb parent, including the Medi-Cal page
+  under `/resources`.
+- Every home licensed for six or fewer is tagged board & care: by the importer for roster
+  records, and in `src/data/locations.ts` for curated ones.
+- City pages link to facilities (paged), the six closest cities that have listings of that type
+  (`src/lib/nearbyCities.ts`), the other care-type variant, `/contact` and the four guides.
 - Guides link to each other and to 5–8 city pages.
-- **Facility pages (766 of the 816 URLs) are near dead ends.** Breadcrumb goes
-  Home → `/locations` → facility. They do **not** link to their own city page (only
-  `love-and-serenity-iii-of-elk-grove` has a rollup link), nor to guides. "Similar
-  Communities" shows the same three featured partners on every page regardless of
-  city.
+- Facility pages: the breadcrumb (visible and schema) goes Home → Assisted Living → city → home.
+  Each links to its city pages, the guides, and six similar homes (`src/lib/similarHomes.ts`):
+  same city and size first, then the rest of the city, then the closest cities. Links are spread
+  evenly: a typical home is linked from six other profiles, and no home from more than 12.
+  "Featured communities" is a separate block with the same three partners on every page.
+- Adding a city: give it coordinates in `nearbyCities.ts`, or it is left out of nearby lists.
+- Guide links live in one list, `src/lib/guideLinks.ts`.
 - Pre-JS the link graph is invisible (finding 1), so the sitemap is the main discovery
   path.
 
@@ -88,7 +126,7 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
 
 - 4 long-form guides (RCFE, AL vs memory care, board & care vs AL, Medi-Cal).
 - 23 city records with short descriptions; hospitals listed only where certain.
-- 24 curated facility descriptions; 742 imported records with generated, fact-only
+- 23 curated facility descriptions; 896 imported records with generated, fact-only
   descriptions from CCLD data (name, address, capacity, licence date).
 - No cost-of-care pages (blocked on a cited cost source), no comparison pages, no
   Spanish section, no neighborhood pages yet.
@@ -104,7 +142,7 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   - assisted living sacramento california · 1,000 · #34 · `/`
   - assisted living facility sacramento ca · 1,000 · #63 · `/assisted-living/sacramento`
   - senior care home / care home for seniors / elderly care home · 1,600–2,900 · #14–17 · `/locations`
-  - rcfe meaning · 1,000 · #38 · `/guides/what-is-an-rcfe`
+  - rcfe meaning · 1,000 · #38 · `/guides/what-is-an-rcfe` (retitled "RCFE Meaning" 2026-12-26)
   - Facility-name queries (Terraces of Roseville, Revere Court, Prairie City Landing,
     Oakmont of Roseville, Rose Arbor Village…) · 1,000–1,300 · #19–37 · facility pages
   - Elverta queries · 6,600 · #16–30 · `/assisted-living/elverta` (place-name intent,
@@ -121,3 +159,12 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   480, folsom 260. Memory-care volume is thin — treat it as a section, not a matrix.
   Localized Sacramento SERPs are dominated by individual operators, not national
   aggregators, and differ from national data.
+
+### Search Console, US, 2026-09-25 to 2026-12-24
+
+1,144 clicks, 89.3K impressions, average position 24.2. 957 pages indexed, 75 not indexed, so
+indexing is not the bottleneck; ranking is. City pages (`/assisted-living/*`): 6,690 impressions,
+2 clicks, average position 49.9. For queries containing "assisted living sacramento", `/`
+averages 49.8 and `/assisted-living/sacramento` 52.5. This is much deeper than the DataForSEO
+national estimate above (#23 to #25). The clicks we can see come mostly from facility names.
+The Pages table only accounts for 137 of the 1,144 clicks, so treat page-level clicks as partial.

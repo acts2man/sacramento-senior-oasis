@@ -1,4 +1,4 @@
-import { BRAND_NAME, SITE_URL } from '../constants';
+import { BRAND_NAME, DEFAULT_OG_IMAGE, SITE_URL } from '../constants';
 import type { Facility } from '../../types/facility';
 import type {
   ArticleInput,
@@ -18,8 +18,9 @@ import type {
 const ORG_NAME = BRAND_NAME;
 const ORG_DESCRIPTION =
   `${BRAND_NAME} helps families compare assisted living, memory care, and board and care homes across the Sacramento metro.`;
-// Placeholder until a real brand logo asset exists.
-const ORG_LOGO = `${SITE_URL}/og/default.png`;
+// Must be a file that exists in public/. The old value (/og/default.png) did
+// not, so the SPA fallback answered it with an HTML page.
+const ORG_LOGO = `${SITE_URL}/favicon.png`;
 
 const PLACEHOLDER_ADDRESS_PATTERNS = [/capitol avenue/i];
 // Stock-photo CDNs that show up in seed photo data — these are not real
@@ -96,7 +97,7 @@ export const buildWebsiteSchema = (): WebSiteSchema => ({
   name: ORG_NAME,
   potentialAction: {
     '@type': 'SearchAction',
-    target: `${SITE_URL}/locations?q={search_term_string}`,
+    target: `${SITE_URL}/locations?search={search_term_string}`,
     'query-input': 'required name=search_term_string',
   },
 });
@@ -108,7 +109,6 @@ export const buildLocalBusinessSchema = (facility: Facility): LocalBusinessSchem
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
     '@id': url,
-    additionalType: ['AssistedLiving'],
     name: facility.name,
     url,
   };
@@ -188,6 +188,23 @@ export const buildItemListSchema = (
   };
 };
 
+/** ItemList of pages on this site, for hub pages that list other pages. */
+export const buildPageListSchema = (
+  pages: BreadcrumbCrumb[],
+  pageUrl: string,
+): ItemListSchema => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  url: absoluteUrl(pageUrl),
+  numberOfItems: pages.length,
+  itemListElement: pages.map((page, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: page.name,
+    item: absoluteUrl(page.url),
+  })),
+});
+
 export const buildBreadcrumbSchema = (crumbs: BreadcrumbCrumb[]): BreadcrumbListSchema => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -213,7 +230,7 @@ export const buildArticleSchema = (article: ArticleInput): ArticleSchema => {
     url: article.url.startsWith('http') ? article.url : absoluteUrl(article.url),
     datePublished: article.datePublished,
     dateModified: article.dateModified,
-    image: ORG_LOGO,
+    image: DEFAULT_OG_IMAGE,
     author,
     publisher,
   };

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import SEO from "@/components/SEO";
 import logo from "@/assets/logo.png";
 import loginBg from "@/assets/login-bg.jpg";
 
@@ -57,6 +58,7 @@ export default function Login() {
       className="min-h-screen flex items-center justify-center px-4 relative bg-cover bg-center"
       style={{ backgroundImage: `url(${loginBg})` }}
     >
+      <SEO title="Staff sign in" description="Sign in for directory staff." noindex />
       <div className="absolute inset-0 bg-teal-900/70" />
       <div className="absolute top-4 left-4 z-10">
         <a href="/" className="text-white/90 hover:text-white text-sm font-medium underline-offset-4 hover:underline">

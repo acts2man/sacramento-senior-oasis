@@ -1,5 +1,9 @@
 export const SITE_URL = 'https://sacramentoelderlycare.com';
 
+/** Branded 1200x630 share image. Same file index.html uses in the shell. */
+export const DEFAULT_OG_IMAGE =
+  'https://storage.googleapis.com/gpt-engineer-file-uploads/XevUA0vYDKQ7hDQnXKe4np9edHC3/social-images/social-1782693488540-og-image-assisted-living-directory.webp';
+
 /**
  * Public-facing directory brand. Imported by every component, page, schema
  * builder, and meta-tag emitter so a future rename is a one-line change here.

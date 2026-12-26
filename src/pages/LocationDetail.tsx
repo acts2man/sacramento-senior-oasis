@@ -1,22 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Map from '../components/Map';
 import InquiryForm from '../components/InquiryForm';
 import LocationCard from '../components/LocationCard';
+import ExploreMore from '../components/community/ExploreMore';
 
 import SEO from '../components/SEO';
 import JsonLd from '../components/JsonLd';
 import TypicalCareServices from '../components/community/TypicalCareServices';
+import HomeInContext from '../components/community/HomeInContext';
 import CostGuidance from '../components/community/CostGuidance';
 import DisclaimerAndClaim from '../components/community/DisclaimerAndClaim';
 import { getLocationById, getFeaturedLocations } from '../data/locations';
+import { cityNameToSlug, findCityBySlug } from '../data/cities';
 import type { Facility } from '../types/facility';
 import { generateLocationSEO, CITY_ROLLUP_LINKS } from '../utils/seoUtils';
 import { DIRECTORY_PHONE, SITE_URL, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
 import { buildBreadcrumbSchema, buildLocalBusinessSchema } from '../lib/schema';
 import { careTypeLabel } from '../lib/careTypes';
+import { stateLicenseRecordUrl } from '../lib/stateLicense';
 import {
   MapPin,
   Mail,
@@ -34,19 +38,17 @@ const FORM_ANCHOR_ID = 'facility-lead-form';
 
 const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const [location, setLocation] = useState<Facility | null>(null);
-  const [similarLocations, setSimilarLocations] = useState<Facility[]>([]);
+  // Derived during render, never in an effect. As state set by an effect, every
+  // valid profile first rendered "Location not found" with a noindex tag, and
+  // moving from a valid profile to an unknown id kept showing the old profile.
+  const location = useMemo(() => (id ? getLocationById(id) : undefined), [id]);
+  const featuredLocations = useMemo(
+    () => getFeaturedLocations().filter(l => l.id !== id).slice(0, 3),
+    [id],
+  );
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
-    if (id) {
-      const locationData = getLocationById(id);
-      if (locationData) {
-        setLocation(locationData);
-        const featured = getFeaturedLocations().filter(l => l.id !== id);
-        setSimilarLocations(featured.slice(0, 3));
-      }
-    }
     setActiveImageIndex(0);
     window.scrollTo(0, 0);
   }, [id]);
@@ -78,6 +80,8 @@ const LocationDetail = () => {
   // de-optimisation. Undefined for every other community page.
   const rollup = CITY_ROLLUP_LINKS[location.id];
 
+  const city = findCityBySlug(cityNameToSlug(location.city));
+
   const photos = location.photos || [];
   const heroPhoto = photos[activeImageIndex];
   const careLabels = location.care_types.map(careTypeLabel);
@@ -97,7 +101,8 @@ const LocationDetail = () => {
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: 'Home', url: '/' },
-          { name: 'Communities', url: '/locations' },
+          { name: 'Assisted Living', url: '/assisted-living' },
+          ...(city ? [{ name: city.name, url: `/assisted-living/${city.slug}` }] : []),
           { name: location.name, url: `/${location.id}` },
         ])}
       />
@@ -108,13 +113,19 @@ const LocationDetail = () => {
         {/* Breadcrumb */}
         <div className="bg-white border-b">
           <div className="container-custom py-3">
-            <div className="flex items-center text-sm text-neutral-500">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-y-1 text-sm text-neutral-600">
               <Link to="/" className="hover:text-senior-blue">Home</Link>
               <ChevronRight size={12} className="mx-2" />
-              <Link to="/locations" className="hover:text-senior-blue">Communities</Link>
-              <ChevronRight size={12} className="mx-2" />
-              <span className="text-neutral-700 font-medium">{location.name}</span>
-            </div>
+              <Link to="/assisted-living" className="hover:text-senior-blue">Assisted Living</Link>
+              <ChevronRight size={12} className="mx-2" aria-hidden="true" />
+              {city && (
+                <>
+                  <Link to={`/assisted-living/${city.slug}`} className="hover:text-senior-blue">{city.name}</Link>
+                  <ChevronRight size={12} className="mx-2" aria-hidden="true" />
+                </>
+              )}
+              <span className="text-neutral-700 font-medium" aria-current="page">{location.name}</span>
+            </nav>
           </div>
         </div>
 
@@ -245,6 +256,7 @@ const LocationDetail = () => {
               <div className="bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 className="text-2xl font-bold text-senior-slate mb-4">About {location.name}</h2>
                 <p className="text-neutral-700 leading-relaxed">{location.description}</p>
+                <HomeInContext facility={location} />
 
                 {location.owner_extended_description && (
                   <div className="mt-4 p-4 border border-teal-200 bg-teal-50 rounded-lg">
@@ -271,17 +283,17 @@ const LocationDetail = () => {
                 </div>
               </div>
 
+              {/* License panel — CDSS / Community Care Licensing transparency */}
+              {location.license_number && (
+                <LicensePanel facility={location} />
+              )}
+
               {/* Care services — category-level RCFE baseline OR owner-verified */}
               <TypicalCareServices facility={location} />
 
               {/* Cost guidance — regional reference / qualitative / owner-verified.
                   NEVER a fabricated per-home price. */}
               <CostGuidance facility={location} />
-
-              {/* License panel — CDSS / Community Care Licensing transparency */}
-              {location.license_number && (
-                <LicensePanel facility={location} />
-              )}
 
               {/* Map — only when we have real geo for this facility */}
               {Number.isFinite(location.lat) && Number.isFinite(location.lng) && (
@@ -296,13 +308,17 @@ const LocationDetail = () => {
                 </div>
               )}
 
-              {/* Similar Communities */}
-              {similarLocations.length > 0 && (
+              {/* Similar homes, the city pages and the guides */}
+              <ExploreMore facility={location} />
+
+              {/* Featured partners. These are the same few homes on every page,
+                  so they are labelled as featured, not as similar. */}
+              {featuredLocations.length > 0 && (
                 <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                  <h2 className="text-2xl font-bold text-senior-slate mb-4">Similar Communities</h2>
+                  <h2 className="text-2xl font-bold text-senior-slate mb-4">Featured communities</h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {similarLocations.map((similarLocation) => (
-                      <LocationCard key={similarLocation.id} location={similarLocation} />
+                    {featuredLocations.map((featured) => (
+                      <LocationCard key={featured.id} location={featured} showDescription={false} />
                     ))}
                   </div>
                 </div>
@@ -364,7 +380,8 @@ const LocationDetail = () => {
 const LicensePanel = ({ facility }: { facility: Facility }) => {
   const isProbation = facility.license_status === 'on_probation';
   const isCurrent = facility.license_status === 'current';
-  const cldUrl = 'https://www.cdss.ca.gov/inforesources/community-care-licensing/facility-search';
+
+  const recordUrl = stateLicenseRecordUrl(facility.license_number);
 
   const dateLabel = facility.license_effective_date
     ? new Date(facility.license_effective_date + 'T00:00:00').toLocaleDateString('en-US', {
@@ -443,15 +460,20 @@ const LicensePanel = ({ facility }: { facility: Facility }) => {
         )}
       </dl>
 
-      <a
-        href={cldUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800"
-      >
-        View CCLD record
-        <ExternalLink size={14} aria-hidden="true" />
-      </a>
+      <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+        <a
+          href={recordUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-teal-700 hover:text-teal-800"
+        >
+          See inspections and citations on the state&apos;s site
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+        <Link to="/guides/check-assisted-living-license" className="text-teal-700 hover:text-teal-800">
+          How to read the record
+        </Link>
+      </p>
     </div>
   );
 };

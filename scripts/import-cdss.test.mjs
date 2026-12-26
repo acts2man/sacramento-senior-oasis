@@ -10,7 +10,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchesCurated, nameTokensJaccard, MIN_NAME_TOKENS, NAME_SCORE_FLOOR } from './import-cdss.mjs';
+import { displayName, matchesCurated, nameTokensJaccard, MIN_NAME_TOKENS, NAME_SCORE_FLOOR } from './import-cdss.mjs';
 
 const csv = (facilityName, streetAddress) => ({ facilityName, streetAddress });
 const cur = (name, street_address) => ({ name, street_address });
@@ -123,4 +123,13 @@ test('a matching name at a different address is rejected', () => {
     matchesCurated(csv('Vita Bella Elderly Care', '9999 Elsewhere Ave'), cur('Vita Bella Elderly Care', '4082 73rd St')),
     false,
   );
+});
+
+test('displayName reads naturally and leaves other words alone', () => {
+  assert.equal(displayName('Woodlake, The'), 'The Woodlake');
+  assert.equal(displayName('Commons At Elk Grove, The'), 'The Commons at Elk Grove');
+  assert.equal(displayName('Oakmont Of East Sacramento'), 'Oakmont of East Sacramento');
+  assert.equal(displayName('Mercy Mcmahon Terrace'), 'Mercy McMahon Terrace');
+  assert.equal(displayName('Chateau-The Gardens'), 'Chateau-The Gardens');
+  assert.equal(displayName('Share The Care'), 'Share the Care');
 });

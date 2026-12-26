@@ -3,7 +3,7 @@
  *
  * Two data sources merge here:
  *
- *   1. CURATED_FACILITIES — the original hand-maintained 24 records, with
+ *   1. CURATED_FACILITIES — the original hand-maintained 23 records, with
  *      rich descriptions, photo sets, and partner flags. Edit in curated.ts.
  *
  *   2. IMPORTED_FACILITIES — license-verified RCFE records pulled from the
@@ -18,18 +18,20 @@
 import type { Facility } from '../types/facility';
 import { CURATED_FACILITIES } from './curated';
 import { IMPORTED_FACILITIES, LICENSE_ENRICHMENT } from './imported.generated';
-import { LICENSE_CORRECTIONS } from './licenseCorrections';
 
-// LICENSE_CORRECTIONS is applied LAST and deliberately overrides the generated
-// enrichment. The importer's matcher assigned two curated records another
-// facility's licence number; both wrong numbers carried a CURRENT status that
-// masked an ON PROBATION licence at the real address. See licenseCorrections.ts
-// for the mechanism and for how to retire the file.
-const enrichedCurated: Facility[] = CURATED_FACILITIES.map((f) => ({
-  ...f,
-  ...LICENSE_ENRICHMENT[f.id],
-  ...LICENSE_CORRECTIONS[f.id],
-}));
+// The importer tags every home licensed for six or fewer as board & care. The
+// same rule applies here, so curated homes appear on the board & care pages too.
+const withBoardAndCare = (f: Facility): Facility =>
+  f.capacity !== undefined && f.capacity <= 6 && !f.care_types.includes('board_and_care')
+    ? { ...f, care_types: ['board_and_care', ...f.care_types] }
+    : f;
+
+const enrichedCurated: Facility[] = CURATED_FACILITIES.map((f) =>
+  withBoardAndCare({
+    ...f,
+    ...LICENSE_ENRICHMENT[f.id],
+  }),
+);
 
 export const locations: Facility[] = [...enrichedCurated, ...IMPORTED_FACILITIES];
 

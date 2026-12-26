@@ -35,7 +35,7 @@ import {
  */
 const HOME_TITLE = `Assisted Living in Sacramento | ${BRAND_NAME}`;
 const HOME_DESCRIPTION =
-  'Compare assisted living, memory care & senior living across Sacramento. License-verified communities, real costs, and free local advisors for families.';
+  'Compare assisted living, memory care & senior living across Sacramento. See state license status and published prices, with free local advisors.';
 const HOME_KEYWORDS =
   'assisted living sacramento, memory care sacramento, board and care homes sacramento, RCFE sacramento, senior living sacramento, residential care for the elderly, sacramento senior care advisor';
 

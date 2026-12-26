@@ -18,7 +18,7 @@ export interface City {
   county: string;
   description: string;
   /**
-   * Confirmed hospitals physically in this city. Empty array means we
+   * Confirmed hospitals in this city, or next door when it has none. Empty array means we
    * surface a generic fallback rather than fabricate a name.
    */
   nearbyHospitals: string[];
@@ -61,7 +61,7 @@ export const CITIES: City[] = [
     county: 'Sacramento',
     description:
       'Quiet, well-resourced foothill community east of Sacramento with excellent hospital access and a growing assisted living market.',
-    nearbyHospitals: ['Mercy Hospital of Folsom', 'Kaiser Permanente Folsom Medical Offices'],
+    nearbyHospitals: ['Mercy Hospital of Folsom'],
   },
   {
     name: 'Rocklin',
@@ -69,8 +69,8 @@ export const CITIES: City[] = [
     county: 'Placer',
     description:
       'Placer County community next to Roseville with similar suburban character — assisted living residents typically use Roseville hospitals.',
-    // TODO: confirm Rocklin-specific hospital. Sutter Roseville serves the area.
-    nearbyHospitals: [],
+    // Rocklin has no general hospital; both of these are next door in Roseville.
+    nearbyHospitals: ['Sutter Roseville Medical Center', 'Kaiser Permanente Roseville Medical Center'],
   },
   {
     name: 'Auburn',
@@ -166,14 +166,6 @@ export const CITIES: City[] = [
     nearbyHospitals: [],
   },
   {
-    name: 'Camino',
-    slug: 'camino',
-    county: 'El Dorado',
-    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
-    // TODO: replace with specific hospital names confirmed for Camino.
-    nearbyHospitals: [],
-  },
-  {
     name: 'Elverta',
     slug: 'elverta',
     county: 'Sacramento',
@@ -262,19 +254,19 @@ export const CITIES: City[] = [
     nearbyHospitals: [],
   },
   {
-    name: 'Tracy',
-    slug: 'tracy',
-    county: 'Sacramento',
-    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
-    // TODO: replace with specific hospital names confirmed for Tracy.
-    nearbyHospitals: [],
-  },
-  {
     name: 'Wilton',
     slug: 'wilton',
     county: 'Sacramento',
     description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
     // TODO: replace with specific hospital names confirmed for Wilton.
+    nearbyHospitals: [],
+  },
+  {
+    name: 'Winters',
+    slug: 'winters',
+    county: 'Yolo',
+    description: 'Sacramento-metro community with RCFE-licensed senior care homes pulled from the CA Community Care Licensing roster.',
+    // TODO: replace with specific hospital names confirmed for Winters.
     nearbyHospitals: [],
   },
   {

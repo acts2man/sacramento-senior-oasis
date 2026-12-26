@@ -1,7 +1,7 @@
 /**
  * Curated, hand-maintained facilities.
  *
- * These 24 records are the original directory inventory: rich descriptions,
+ * These records are the original directory inventory: rich descriptions,
  * photo sets, and partner flags maintained by editors. License-field data
  * for these records lives in src/data/imported.generated.ts (LICENSE_ENRICHMENT)
  * and is merged at load time in src/data/locations.ts — never edit license
@@ -15,197 +15,6 @@
 import type { Facility } from '../types/facility';
 
 export const CURATED_FACILITIES: Facility[] = [
-  {
-    id: "abounding-love-home-care",
-    name: "Abounding Love - Assisted Living Care Home",
-    street_address: "27 Tristan Cir",
-    city: "Sacramento",
-    zip: "95823",
-    county: "Sacramento",
-    lat: 38.481,
-    lng: -121.435,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Abounding Love provides a serene environment with beautifully landscaped grounds and spacious living quarters. Our dedicated staff provides 24/7 personalized care with a focus on maintaining independence and dignity. We offer a variety of engaging activities and amenities designed to enhance the quality of life for our residents. Our dining program features chef-prepared meals that cater to dietary preferences and restrictions. Located in a peaceful neighborhood with easy access to hospitals, shopping, and entertainment.",
-    price_range_low: 4200,
-    price_range_high: 5200,
-    amenities: [
-      "Private and semi-private rooms",
-      "Restaurant-style dining",
-      "Fitness center",
-      "Library and computer room",
-      "Beauty salon/barbershop",
-      "Garden and walking paths"
-    ],
-    photos: [
-      {
-        url: "/lovable-uploads/d6afd72b-569f-4f7e-ae06-1c17e30b4390.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 1"
-      },
-      {
-        url: "/lovable-uploads/a5a44a2c-1c37-4bda-92f7-33f2346976e2.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 2"
-      },
-      {
-        url: "/lovable-uploads/de5de461-4639-4b84-9849-e2b8f55431e0.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 3"
-      },
-      {
-        url: "/lovable-uploads/e6f139ff-3378-4667-ad05-ca1431ad94c2.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 4"
-      },
-      {
-        url: "/lovable-uploads/32b3ebd5-820c-477a-b81c-cf9acac27af9.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 5"
-      },
-      {
-        url: "/lovable-uploads/37f420c0-f252-483e-a319-c7631853284e.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 6"
-      },
-      {
-        url: "/lovable-uploads/5ce5de82-fcca-4fff-9c15-d2f9b2ca18ee.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 7"
-      },
-      {
-        url: "/lovable-uploads/09be1fb9-8eba-4580-9869-d9079b186b42.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 8"
-      },
-      {
-        url: "/lovable-uploads/27f891fb-fb72-42b5-ba46-9eae9da29002.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 9"
-      },
-      {
-        url: "/lovable-uploads/d41f8d21-b02a-4c62-958e-9f94fa94e3ee.png",
-        alt: "Abounding Love - Assisted Living Care Home – photo 10"
-      }
-    ],
-    is_partner: true
-  },
-  {
-    id: "abounding-love-ii",
-    name: "Abounding Love II - Assisted Living Senior Care Home",
-    street_address: "3801 Lake Terrace Dr",
-    city: "Elk Grove",
-    zip: "95758",
-    county: "Sacramento",
-    lat: 38.4088,
-    lng: -121.4301,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Abounding Love II is a luxury assisted living community located in Elk Grove. Our facility combines elegant design with practical amenities to create a comfortable and enriching living environment. We pride ourselves on our professional staff who are trained to provide compassionate care tailored to each resident's unique needs. Our culinary team creates delicious and nutritious meals using fresh, local ingredients. With a calendar full of activities and events, residents enjoy an engaging and fulfilling lifestyle.",
-    price_range_low: 4800,
-    price_range_high: 5500,
-    amenities: [
-      "Spacious apartments",
-      "Fine dining experience",
-      "Heated swimming pool",
-      "Movie theater",
-      "Art studio",
-      "Landscaped gardens with walking paths"
-    ],
-    photos: [
-      {
-        url: "/lovable-uploads/4a6944c4-f741-40f7-af61-72005cfa78e6.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 1"
-      },
-      {
-        url: "/lovable-uploads/33b8df9e-e3ad-4e8f-a8dd-328769da1733.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 2"
-      },
-      {
-        url: "/lovable-uploads/de710014-22c9-4d6d-bc9c-457355325b5b.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 3"
-      },
-      {
-        url: "/lovable-uploads/e3021f26-223d-4860-84ea-38d93413d190.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 4"
-      },
-      {
-        url: "/lovable-uploads/fde4d088-2359-4af3-a9b6-d0636dd3cdb7.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 5"
-      },
-      {
-        url: "/lovable-uploads/6d016c8d-0d65-45be-a79e-8a95e9916a54.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 6"
-      },
-      {
-        url: "/lovable-uploads/2aa7fe16-ed79-4883-a9bc-c7d2e16e255c.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 7"
-      },
-      {
-        url: "/lovable-uploads/93ebc135-71b8-47bf-8660-2b6fd28f7466.png",
-        alt: "Abounding Love II - Assisted Living Senior Care Home – photo 8"
-      }
-    ],
-    is_partner: true
-  },
-  {
-    id: "abounding-love-iii",
-    name: "Abounding Love III - Assisted Living Senior Care",
-    street_address: "5105 Village Wood Drive",
-    city: "Sacramento",
-    zip: "95823",
-    county: "Sacramento",
-    lat: 38.4835,
-    lng: -121.4412,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Abounding Love III offers a warm and welcoming community environment. Our facility is designed to promote independence while providing the necessary support for daily living. We offer a range of care options from independent living to memory care, allowing residents to age in place as their needs change. Our dedicated team creates a family atmosphere where every resident feels valued and respected. We emphasize wellness through our fitness programs, nutritious dining options, and social engagement opportunities.",
-    price_range_low: 3800,
-    price_range_high: 4800,
-    amenities: [
-      "Pet-friendly accommodations",
-      "Community dining room",
-      "Game room",
-      "Outdoor patio and garden",
-      "Library",
-      "Worship space"
-    ],
-    photos: [
-      {
-        url: "/lovable-uploads/faa9592c-ceff-4f35-82ca-b3ffabdedeab.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 1"
-      },
-      {
-        url: "/lovable-uploads/022f45e2-aab9-417b-a5dc-e262a64732bf.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 2"
-      },
-      {
-        url: "/lovable-uploads/1ce3f3d6-bac8-42f1-88a7-b05058974747.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 3"
-      },
-      {
-        url: "/lovable-uploads/4be45100-6037-4173-a593-e610873b5c06.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 4"
-      },
-      {
-        url: "/lovable-uploads/df9862b7-ad5d-4d84-8779-a49ef62fe835.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 5"
-      },
-      {
-        url: "/lovable-uploads/97e697fa-13b9-409a-b6cd-7b6b9eaba22c.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 6"
-      },
-      {
-        url: "/lovable-uploads/82239084-a71e-4fc2-8429-3daf602cddb3.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 7"
-      },
-      {
-        url: "/lovable-uploads/62b9b61e-e503-4bb7-9ce5-92ed015cd946.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 8"
-      },
-      {
-        url: "/lovable-uploads/2e75b146-58c4-41b3-a651-549ba187a423.png",
-        alt: "Abounding Love III - Assisted Living Senior Care – photo 9"
-      }
-    ]
-  },
   {
     id: "abounding-peace-elder-care",
     name: "Abounding Peace Elderly Care - Assisted Living",
@@ -538,8 +347,8 @@ export const CURATED_FACILITIES: Facility[] = [
     is_partner: true
   },
   {
-    id: "bella-villa",
-    name: "Bella Villa Elderly Care II Assisted Living",
+    id: "golden-heritage-senior-care-ii-sacramento",
+    name: "Golden Heritage Senior Care II",
     street_address: "3612 Eastern Ave",
     city: "Sacramento",
     zip: "95821",
@@ -550,7 +359,7 @@ export const CURATED_FACILITIES: Facility[] = [
       "assisted_living",
       "memory_care"
     ],
-    description: "Bella Villa Elderly Care II provides a European-inspired living experience for seniors seeking assisted living services. Our beautiful facility features Mediterranean architecture, lush gardens, and elegant common areas. We believe in a holistic approach to senior care that addresses physical, emotional, and social wellbeing. Our professional staff is trained to provide personalized care while encouraging residents to pursue their interests and maintain connections with family and friends.",
+    description: "Golden Heritage Senior Care II provides a European-inspired living experience for seniors seeking assisted living services. Our beautiful facility features Mediterranean architecture, lush gardens, and elegant common areas. We believe in a holistic approach to senior care that addresses physical, emotional, and social wellbeing. Our professional staff is trained to provide personalized care while encouraging residents to pursue their interests and maintain connections with family and friends.",
     price_range_low: 4300,
     price_range_high: 5100,
     amenities: [
@@ -564,113 +373,35 @@ export const CURATED_FACILITIES: Facility[] = [
     photos: [
       {
         url: "/lovable-uploads/bc8cf363-65b9-413c-b11b-d0c9ad0daff5.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 1"
+        alt: "Golden Heritage Senior Care II – photo 1"
       },
       {
         url: "/lovable-uploads/ec6dce33-9f77-4acd-913e-5cfc0b328fde.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 2"
+        alt: "Golden Heritage Senior Care II – photo 2"
       },
       {
         url: "/lovable-uploads/67cf301c-8286-4c5c-b32d-4b4b0e84a49c.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 3"
+        alt: "Golden Heritage Senior Care II – photo 3"
       },
       {
         url: "/lovable-uploads/8a511d8b-8af3-4ff5-bb3b-0c124ec1be11.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 4"
+        alt: "Golden Heritage Senior Care II – photo 4"
       },
       {
         url: "/lovable-uploads/87d9b1dd-242b-4f9e-b777-d5f10e9de76a.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 5"
+        alt: "Golden Heritage Senior Care II – photo 5"
       },
       {
         url: "/lovable-uploads/d562ee63-991d-4634-9277-9f107a074e85.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 6"
+        alt: "Golden Heritage Senior Care II – photo 6"
       },
       {
         url: "/lovable-uploads/b88ded2c-fa43-4f7e-b92d-5ba3fad787d4.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 7"
+        alt: "Golden Heritage Senior Care II – photo 7"
       },
       {
         url: "/lovable-uploads/fab2b4ad-4ee7-412e-a5b9-59a1053a99c5.png",
-        alt: "Bella Villa Elderly Care II Assisted Living – photo 8"
-      }
-    ]
-  },
-  {
-    id: "love-and-comfort-elderly-care",
-    name: "Love and Comfort - Assisted Living Care Home",
-    street_address: "6532 Rancho Grande Way",
-    city: "Sacramento",
-    zip: "95828",
-    county: "Sacramento",
-    lat: 38.5125,
-    lng: -121.4119,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Love and Comfort offers a family-oriented approach to assisted living in a residential setting. Our cozy home environment provides a comfortable alternative to larger facilities while still offering professional care services. We maintain a small resident population to ensure personalized attention and a strong sense of community. Our compassionate caregivers become like extended family to our residents, providing assistance while respecting their dignity and independence.",
-    price_range_low: 3900,
-    price_range_high: 4700,
-    amenities: [
-      "Private and shared rooms",
-      "Home-cooked meals",
-      "Family-style dining",
-      "Cozy common areas",
-      "Garden",
-      "Entertainment center"
-    ],
-    photos: [
-      {
-        url: "https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&q=80",
-        alt: "Love and Comfort - Assisted Living Care Home – photo 1"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600607687939-ce8a6c8a54eb?auto=format&fit=crop&q=80",
-        alt: "Love and Comfort - Assisted Living Care Home – photo 2"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600585153725-d29c8f545d22?auto=format&fit=crop&q=80",
-        alt: "Love and Comfort - Assisted Living Care Home – photo 3"
-      }
-    ]
-  },
-  {
-    id: "love-and-comfort-ii",
-    name: "Love and Comfort II - Assisted Living Elderly Care Home",
-    street_address: "320 Bowman Ave",
-    city: "Sacramento",
-    zip: "95833",
-    county: "Sacramento",
-    lat: 38.6136,
-    lng: -121.5066,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Love and Comfort II continues our tradition of exceptional residential care in a convenient Sacramento location. Our home-like environment offers comfort and security while our professional staff provides personalized care services. We focus on creating a nurturing atmosphere where residents feel valued and respected. Daily activities promote social interaction and mental engagement, while our care services ensure physical well-being. Family involvement is encouraged to maintain important connections.",
-    price_range_low: 4000,
-    price_range_high: 4800,
-    amenities: [
-      "Comfortable private rooms",
-      "Spacious common areas",
-      "Accessible bathroom facilities",
-      "Outdoor patio",
-      "Cable TV and internet",
-      "Transportation coordination"
-    ],
-    photos: [
-      {
-        url: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80",
-        alt: "Love and Comfort II - Assisted Living Elderly Care Home – photo 1"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80",
-        alt: "Love and Comfort II - Assisted Living Elderly Care Home – photo 2"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600585153490-76fb20a32601?auto=format&fit=crop&q=80",
-        alt: "Love and Comfort II - Assisted Living Elderly Care Home – photo 3"
+        alt: "Golden Heritage Senior Care II – photo 8"
       }
     ]
   },
@@ -714,151 +445,8 @@ export const CURATED_FACILITIES: Facility[] = [
     ]
   },
   {
-    id: "love-and-serenity-iii",
-    name: "Love and Serenity III - Greenhaven Assisted Living Community",
-    street_address: "573 Shaw River Way",
-    city: "Sacramento",
-    zip: "95831",
-    county: "Sacramento",
-    lat: 38.4796,
-    lng: -121.5189,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Love and Serenity III is our premier location in the desirable Greenhaven neighborhood. This upscale facility offers assisted living services in an elegant environment with a focus on active lifestyles. Our spacious campus features beautiful outdoor spaces, walking paths, and comfortable indoor amenities. We encourage residents to remain engaged and independent through our extensive activity program, while providing discreet assistance as needed. Our culinary program features chef-prepared meals that delight the senses.",
-    price_range_low: 4800,
-    price_range_high: 5600,
-    amenities: [
-      "Spacious apartments",
-      "Gourmet dining",
-      "Fitness center",
-      "Library",
-      "Game room",
-      "Outdoor gardens"
-    ],
-    photos: [
-      {
-        url: "/lovable-uploads/bc80fb7a-8748-4f20-bfde-8f7d5e874f61.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 1"
-      },
-      {
-        url: "/lovable-uploads/ba95c800-30fa-44db-9666-77eb557cb5b6.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 2"
-      },
-      {
-        url: "/lovable-uploads/b1313780-5535-420c-9898-186b199b50fe.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 3"
-      },
-      {
-        url: "/lovable-uploads/3c5f4256-e888-4246-bd5e-fe93861e21a1.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 4"
-      },
-      {
-        url: "/lovable-uploads/afc98756-1c70-47ae-b595-87c593a204c1.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 5"
-      },
-      {
-        url: "/lovable-uploads/931fcefc-e4da-4901-9754-ecc898916214.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 6"
-      },
-      {
-        url: "/lovable-uploads/4743e7a8-667e-4a56-908c-55a007d068c0.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 7"
-      },
-      {
-        url: "/lovable-uploads/ebce79a2-48ca-4cb3-99d4-ffe4c402985a.png",
-        alt: "Love and Serenity III - Greenhaven Assisted Living Community – photo 8"
-      }
-    ],
-    is_partner: true
-  },
-  {
-    id: "love-and-serenity-iii-of-elk-grove",
-    name: "Love and Serenity of Elk Grove III",
-    street_address: "9442 Mazatlan Way",
-    city: "Elk Grove",
-    zip: "95624",
-    county: "Sacramento",
-    lat: 38.4099,
-    lng: -121.3846,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    // Opening paragraph deliberately carries no city-level category phrasing —
-    // it feeds both the visible "About" section and the JSON-LD description.
-    // See CITY_ROLLUP_LINKS in src/utils/seoUtils.ts for the full rationale.
-    // The address block under the H1 still states the city; that is the honest
-    // signal and it stays.
-    description: "Love and Serenity of Elk Grove III is a six-resident licensed care home on Mazatlan Way. The home is designed to balance independence with the right level of daily support, so residents can live on their own terms. Care is person-centered — the staff work from each resident's own needs, preferences and routines rather than a fixed program. Caregivers stay with the home long enough to know residents well, and regular family events keep loved ones part of daily life.",
-    price_range_low: 4100,
-    price_range_high: 4900,
-    amenities: [
-      "Private and shared suites",
-      "Home-style meals",
-      "Community living areas",
-      "Secured outdoor space",
-      "Entertainment options",
-      "Visiting areas"
-    ],
-    photos: [
-      {
-        url: "https://images.unsplash.com/photo-1600607687164-234c1bfed94f?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Elk Grove III – photo 1"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Elk Grove III – photo 2"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600573472568-bc0f132060a1?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Elk Grove III – photo 3"
-      }
-    ]
-  },
-  {
-    id: "love-and-serenity-of-elk-grove-ii",
-    name: "Love and Serenity of Elk Grove II - Senior Care",
-    street_address: "9279 Orange Crest Ct",
-    city: "Elk Grove",
-    zip: "95624",
-    county: "Sacramento",
-    lat: 38.4091,
-    lng: -121.3839,
-    care_types: [
-      "assisted_living",
-      "memory_care"
-    ],
-    description: "Love and Serenity of Elk Grove II offers specialized care for seniors with early to mid-stage memory concerns. Our secure environment is designed specifically to support those with cognitive challenges while maintaining dignity and quality of life. Our staff is trained in best practices for dementia care, using gentle redirection and positive engagement techniques. We provide structured daily routines that offer comfort and security while including activities that stimulate cognition and encourage social interaction.",
-    price_range_low: 4600,
-    price_range_high: 5400,
-    amenities: [
-      "Secure living areas",
-      "Memory boxes",
-      "Orientation cues",
-      "Sensory room",
-      "Enclosed courtyard",
-      "Specialized dining"
-    ],
-    photos: [
-      {
-        url: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Elk Grove II - Senior Care – photo 1"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Elk Grove II - Senior Care – photo 2"
-      },
-      {
-        url: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Elk Grove II - Senior Care – photo 3"
-      }
-    ]
-  },
-  {
-    id: "love-and-serenity-of-vintage-park",
-    name: "Love and Serenity of Vintage Park - Senior Care Home",
+    id: "sacramento-senior-living-iii-sacramento",
+    name: "Sacramento Senior Living III",
     street_address: "8901 Sonoma Valley Way",
     city: "Sacramento",
     zip: "95829",
@@ -869,7 +457,7 @@ export const CURATED_FACILITIES: Facility[] = [
       "assisted_living",
       "memory_care"
     ],
-    description: "Love and Serenity of Vintage Park provides assisted living services in the beautiful Vintage Park neighborhood. Our residential care home offers a comfortable alternative to larger facilities with the same professional care standards. We maintain a low resident-to-caregiver ratio to ensure personalized attention and responsive service. Our experienced staff develops close relationships with residents and their families, creating a supportive environment that feels like home. We emphasize both physical care and emotional well-being in our approach.",
+    description: "Sacramento Senior Living III provides assisted living services in the beautiful Vintage Park neighborhood. Our residential care home offers a comfortable alternative to larger facilities with the same professional care standards. We maintain a low resident-to-caregiver ratio to ensure personalized attention and responsive service. Our experienced staff develops close relationships with residents and their families, creating a supportive environment that feels like home. We emphasize both physical care and emotional well-being in our approach.",
     price_range_low: 4000,
     price_range_high: 4800,
     amenities: [
@@ -883,15 +471,15 @@ export const CURATED_FACILITIES: Facility[] = [
     photos: [
       {
         url: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Vintage Park - Senior Care Home – photo 1"
+        alt: "Sacramento Senior Living III – photo 1"
       },
       {
         url: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Vintage Park - Senior Care Home – photo 2"
+        alt: "Sacramento Senior Living III – photo 2"
       },
       {
         url: "https://images.unsplash.com/photo-1600607687164-234c1bfed94f?auto=format&fit=crop&q=80",
-        alt: "Love and Serenity of Vintage Park - Senior Care Home – photo 3"
+        alt: "Sacramento Senior Living III – photo 3"
       }
     ]
   },

@@ -4,6 +4,7 @@ import { careTypeLabel } from '../lib/careTypes';
 import { BRAND_NAME } from '../lib/constants';
 
 const BRAND_SUFFIX = BRAND_NAME;
+const MAX_TITLE = 65;
 
 interface LocationSEOOverride {
   title: string;
@@ -29,18 +30,6 @@ interface LocationSEOOverride {
 // If a location is added there with no entry here, generateLocationSEO falls
 // back to a derived title/description.
 const customLocationSEO: Record<string, LocationSEOOverride> = {
-  'abounding-love-home-care': {
-    title: `Abounding Love - Assisted Living Care Home | ${BRAND_SUFFIX}`,
-    description: 'Abounding Love is a senior care home in Sacramento, CA at 27 Tristan Cir, offering a peaceful residential setting for older adults. Compare amenities, services, and pricing.'
-  },
-  'abounding-love-ii': {
-    title: `Abounding Love II - Assisted Living Senior Care Home | ${BRAND_SUFFIX}`,
-    description: 'Abounding Love II is a senior care home in Elk Grove, CA at 3801 Lake Terrace Dr, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
-  },
-  'abounding-love-iii': {
-    title: `Abounding Love III - Assisted Living Senior Care | ${BRAND_SUFFIX}`,
-    description: 'Abounding Love III is a senior care home in Sacramento, CA at 5105 Village Wood Drive, offering a family-like environment for older adults. Compare amenities, services, and pricing.'
-  },
   'abounding-peace-elder-care': {
     title: `Abounding Peace Elderly Care - Assisted Living | ${BRAND_SUFFIX}`,
     description: 'Abounding Peace Elderly Care is a senior care home in Sacramento, CA at 7124 Hayward Drive, offering well-maintained private rooms. Compare amenities, services, and pricing.'
@@ -69,42 +58,20 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
     title: `Golden Legacy Elderly Care III - Greenhaven Assisted Senior Living | ${BRAND_SUFFIX}`,
     description: 'Golden Legacy Elderly Care III is a senior care home in Sacramento, CA at 7695 River Village Dr, in the Greenhaven neighborhood. Compare amenities, services, and pricing.'
   },
-  'bella-villa': {
-    title: `Bella Villa Elderly Care II Assisted Living | ${BRAND_SUFFIX}`,
-    description: 'Bella Villa Elderly Care II is a senior care home in Sacramento, CA at 3612 Eastern Ave, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
-  },
-  'love-and-comfort-elderly-care': {
-    title: `Love and Comfort - Assisted Living Care Home | ${BRAND_SUFFIX}`,
-    description: 'Love and Comfort is a senior care home in Sacramento, CA at 6532 Rancho Grande Way, with experienced and compassionate caregivers. Compare amenities, services, and pricing.'
-  },
-  'love-and-comfort-ii': {
-    title: `Love and Comfort II - Assisted Living Elderly Care Home | ${BRAND_SUFFIX}`,
-    description: 'Love and Comfort II is a senior care home in Sacramento, CA at 320 Bowman Ave, supporting memory care and mobility needs. Compare amenities, services, and pricing.'
+  'golden-heritage-senior-care-ii-sacramento': {
+    title: `Golden Heritage Senior Care II | ${BRAND_SUFFIX}`,
+    description: 'Golden Heritage Senior Care II is a senior care home in Sacramento, CA at 3612 Eastern Ave, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
   },
   'love-and-serenity-ii': {
     title: `Love And Serenity II - Assisted Living For The Elderly | ${BRAND_SUFFIX}`,
     description: 'Love And Serenity II is a senior care home in Sacramento, CA at 5942 Park Village St, with a holistic approach to senior wellness. Compare amenities, services, and pricing.'
   },
-  'love-and-serenity-iii': {
-    title: `Love and Serenity III - Greenhaven Assisted Living Community | ${BRAND_SUFFIX}`,
-    description: 'Love and Serenity III is a senior care home in Sacramento, CA at 573 Shaw River Way, offering a family-like environment. Compare amenities, services, and pricing.'
-  },
   // De-optimised for city-level Elk Grove queries on purpose. See the note on
   // CITY_ROLLUP_LINKS at the bottom of this file before changing any of these
   // three fields — the omissions are the point.
-  'love-and-serenity-iii-of-elk-grove': {
-    title: 'Love and Serenity of Elk Grove III — Licensed RCFE Care Home',
-    description: 'Love and Serenity of Elk Grove III is a licensed RCFE care home on Mazatlan Way — six residents, private and shared suites, home-style meals, and a secured outdoor space.',
-    keywords: 'love and serenity of elk grove iii, love and serenity elk grove, rcfe care home, board and care home, memory care, 95624',
-    appendBrand: false,
-  },
-  'love-and-serenity-of-elk-grove-ii': {
-    title: `Love and Serenity of Elk Grove II - Senior Care | ${BRAND_SUFFIX}`,
-    description: 'Love and Serenity of Elk Grove II is a senior care home in Elk Grove, CA at 9279 Orange Crest Ct, with well-maintained private rooms. Compare amenities, services, and pricing.'
-  },
-  'love-and-serenity-of-vintage-park': {
-    title: `Love and Serenity of Vintage Park - Senior Care Home | ${BRAND_SUFFIX}`,
-    description: 'Love and Serenity of Vintage Park is a senior care home in Sacramento, CA at 8901 Sonoma Valley Way, offering a peaceful residential setting. Compare amenities, services, and pricing.'
+  'sacramento-senior-living-iii-sacramento': {
+    title: `Sacramento Senior Living III | ${BRAND_SUFFIX}`,
+    description: 'Sacramento Senior Living III is a senior care home in Sacramento, CA at 8901 Sonoma Valley Way, offering a peaceful residential setting. Compare amenities, services, and pricing.'
   },
   'sacramento-senior-living': {
     title: `Sacramento Senior Living | ${BRAND_SUFFIX}`,
@@ -135,15 +102,23 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
 export const generateLocationSEO = (location: Facility) => {
   const customSEO = customLocationSEO[location.id];
 
-  const fallbackTitle = `${location.name} - Senior Living in ${location.city}, CA | ${BRAND_SUFFIX}`;
-  const priceFragment = Number.isFinite(location.price_range_low)
-    ? ` Starting around $${location.price_range_low!.toLocaleString()}/month.`
+  // People search for a home by name, so lead with it and say what this page
+  // adds. The brand is left off because it would push the title past 60 characters.
+  const place = location.name.toLowerCase().includes(location.city.toLowerCase())
+    ? location.name
+    : `${location.name}, ${location.city}`;
+  const longTitle = `${place}: Size & License Details`;
+  const fallbackTitle = longTitle.length <= MAX_TITLE ? longTitle : place;
+  const licensed = Number.isFinite(location.capacity)
+    ? `, is licensed for ${location.capacity} residents`
     : '';
-  const fallbackDescription = `${location.name} in ${location.city}, CA — compare amenities, services, and pricing.${priceFragment} Tour this senior community today.`;
+  const fallbackDescription =
+    `${location.name}, ${location.street_address}, ${location.city}${licensed}. ` +
+    'See its license status, how to check its state inspections, and similar homes nearby.';
 
   const title = customSEO?.title || fallbackTitle;
   const description = customSEO?.description || fallbackDescription;
-  const appendBrand = customSEO?.appendBrand ?? true;
+  const appendBrand = customSEO ? customSEO.appendBrand ?? true : false;
 
   const derivedKeywords = [
     location.name.toLowerCase(),
@@ -195,13 +170,10 @@ export const generateLocationSEO = (location: Facility) => {
  * To de-optimise another community later, add an entry here AND a matching
  * customLocationSEO override. Do not do it to a page that is ranking well for
  * its own name.
+ *
+ * Empty since December 2026, when that home was removed because its licence closed.
  */
-export const CITY_ROLLUP_LINKS: Record<string, { label: string; to: string }> = {
-  'love-and-serenity-iii-of-elk-grove': {
-    label: 'Compare all assisted living communities in Elk Grove',
-    to: '/assisted-living/elk-grove',
-  },
-};
+export const CITY_ROLLUP_LINKS: Record<string, { label: string; to: string }> = {};
 
 export const generatePageSEO = (pageName: string, customDescription?: string) => {
   const titles = {
@@ -213,7 +185,7 @@ export const generatePageSEO = (pageName: string, customDescription?: string) =>
 
   const descriptions = {
     home: `${BRAND_SUFFIX} helps families compare assisted living, memory care, and board and care homes — with free placement advisors guiding the way.`,
-    locations: 'Browse our complete directory of senior living communities across Sacramento, CA. Compare assisted living, memory care, and independent living facilities with detailed information.',
+    locations: 'Browse our complete directory of senior living communities across Sacramento, CA. Compare assisted living, memory care, and small board & care homes, with license details for each.',
     about: `Learn about ${BRAND_SUFFIX}, your trusted resource for finding quality senior living communities throughout the Sacramento area. Expert guidance for families.`,
     contact: `Contact ${BRAND_SUFFIX} for personalized assistance finding the right senior living community. Free consultation and guidance for Sacramento area families.`
   };

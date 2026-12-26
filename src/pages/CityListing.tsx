@@ -25,8 +25,17 @@ import {
 import { locations } from '../data/locations';
 import type { Facility, CareType } from '../types/facility';
 import { careTypeLabel } from '../lib/careTypes';
-import { CITIES, cityNameToSlug, findCityBySlug, type City } from '../data/cities';
+import { cityNameToSlug, findCityBySlug, type City } from '../data/cities';
 import { cityCareCounts } from '../lib/cityInventory';
+import { GUIDE_LINKS } from '../lib/guideLinks';
+import { nearestCities } from '../lib/nearbyCities';
+import { CityInspections, CityInventory, CityLocalHelp } from '../components/city/CityFacts';
+import {
+  ALW_HOMES_URL,
+  ALW_URL,
+  STATE_MEDIAN,
+  hasAssistedLivingWaiver,
+} from '../data/localHelp';
 import { licenseBadge, licenseBadgeClasses } from '../lib/licenseBadge';
 import {
   buildBreadcrumbSchema,
@@ -102,29 +111,31 @@ const facilitiesForListing = (citySlug: string, mode: ListingMode): Facility[] =
   return inCity.filter(f => f.care_types.includes(tag));
 };
 
-/** Slugs of cities that actually have at least one community of any kind. */
-const SLUGS_WITH_DATA = new Set(locations.map(f => cityNameToSlug(f.city)));
+/** Closest cities that have something to show under this care type. */
+const nearestCitiesWithListings = (currentSlug: string, mode: ListingMode, max = 6): City[] =>
+  nearestCities(currentSlug, max, c => {
+    const counts = cityCareCounts(c.slug);
+    return (mode === 'board_and_care' ? counts.boardAndCare : counts.assistedLiving) > 0;
+  });
 
-const nearestCitiesWithListings = (currentSlug: string, max = 4): City[] => {
-  // "Nearby" is a soft notion here without geo — we just pick other Tier-1
-  // cities that have at least one community and exclude the current one.
-  // For the data we have today (Sacramento + Elk Grove only) the list of
-  // nearby links includes Tier-1 cities with no listings; that's fine —
-  // those city pages still render (with the graceful empty state) and
-  // build internal-link equity for them. Once data backfills, prioritise
-  // cities that have listings first.
-  const withListings = CITIES.filter(c => SLUGS_WITH_DATA.has(c.slug) && c.slug !== currentSlug);
-  const others = CITIES.filter(c => !SLUGS_WITH_DATA.has(c.slug) && c.slug !== currentSlug);
-  return [...withListings, ...others].slice(0, max);
-};
-
-const buildFaqEntries = (city: City, mode: ListingMode, count: number, priceLow?: number, priceHigh?: number): FaqEntry[] => {
+const buildFaqEntries = (city: City, mode: ListingMode, count: number, pricedCount: number, priceLow?: number, priceHigh?: number): FaqEntry[] => {
   const careLabel = MODE_CONFIG[mode].careWordLower;
   const costAnswer = (priceLow && priceHigh)
-    ? `Among the ${count} communities currently listed in ${city.name}, monthly rates run from about ${formatPrice(priceLow)} to ${formatPrice(priceHigh)}. Final pricing depends on care level, room type, and current availability — our placement advisors can confirm what each community is quoting this week. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`
-    : `${city.name} ${careLabel} pricing varies by care level and room type. Our placement advisors track current rates across ${city.name} communities and can share what each one is quoting this week — no fee to families. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`;
+    ? `Only ${pricedCount} of the ${count} ${MODE_CONFIG[mode].countNoun} we list in ${city.name} show a price, and those run from about ${formatPrice(priceLow)} to ${formatPrice(priceHigh)} a month. That is not a citywide average. Final pricing depends on care level, room type, and current availability — our placement advisors can confirm what each community is quoting this week. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`
+    : `Most ${city.name} homes do not publish prices. For scale, the statewide median for assisted living is ${formatPrice(STATE_MEDIAN.california)} a month (${STATE_MEDIAN.source}). Your price depends on care needs and room type. Our placement advisors track current rates across ${city.name} communities and can share what each one is quoting this week — no fee to families. For Medi-Cal eligibility, see our guide: Does Medi-Cal pay for assisted living?`;
+
+  const sizes = facilitiesInCity(city.slug).map(f => f.capacity).filter((n): n is number => Number.isFinite(n));
+  const small = sizes.filter(n => n <= 6).length;
+  const large = sizes.filter(n => n >= 50).length;
 
   return [
+    // The assisted living page owns the "how many" question for the city.
+    ...(mode === 'assisted_living' && count >= 5
+      ? [{
+          question: `How many assisted living facilities are in ${city.name}?`,
+          answer: `We list ${count} in ${city.name}. ${small} are licensed for six or fewer residents${large > 0 ? `, and ${large} ${large === 1 ? 'is' : 'are'} licensed for 50 or more` : ''}. In California both kinds hold the same state license, called an RCFE.`,
+        }]
+      : []),
     {
       question: `How much does ${careLabel} cost in ${city.name}?`,
       answer: costAnswer,
@@ -137,12 +148,13 @@ const buildFaqEntries = (city: City, mode: ListingMode, count: number, priceLow?
     {
       question: `What is a Residential Care Facility for the Elderly (RCFE)?`,
       answer:
-        "RCFE is California's licensing category for non-medical assisted living, regulated by the Department of Social Services' Community Care Licensing Division (CDSS / CCLD). Every assisted living and memory care community on this directory is RCFE-licensed; you can verify any license by name on the CCLD facility search. For more, see our guide: What is an RCFE?",
+        "RCFE is California's licensing category for non-medical assisted living, regulated by the Department of Social Services' Community Care Licensing Division (CDSS / CCLD). Each listing here shows its license number and status when we have matched it to the state roster, and you can look up any home by name on the CCLD facility search. For more, see our guide: What is an RCFE?",
     },
     {
-      question: `Does Medi-Cal cover assisted living in California?`,
-      answer:
-        "Medi-Cal generally does not pay the room and board cost of assisted living, but California's Assisted Living Waiver (ALW) program can cover care services in participating communities for eligible residents. Availability is limited and rules change. See our resource page on Medi-Cal and assisted living for the current picture.",
+      question: `Does Medi-Cal cover assisted living in ${city.name}?`,
+      answer: hasAssistedLivingWaiver(city.county)
+        ? `Medi-Cal does not pay for room and board. California's Assisted Living Waiver can pay for the care part in homes that take part, and ${city.name} is in ${city.county} County, one of the 15 counties it covers. The program has a waitlist, and only some homes accept it.`
+        : `Medi-Cal does not pay for room and board. California's Assisted Living Waiver can pay for the care part, but only in 15 counties, and ${city.county} County is not one of them. The nearest county in the program is Sacramento County.`,
     },
     {
       question: `How do I tour ${careLabel} communities in ${city.name}?`,
@@ -360,7 +372,7 @@ const CityListing = ({ mode }: CityListingProps) => {
     // homepage at position 28. "Communities" survives in the H2 and body copy.
     title = page > 1
       ? `Assisted Living in ${city.name}, CA${pageSuffix}`
-      : `Assisted Living in ${city.name}, CA — ${count > 0 ? `Compare ${count} Facilities & Costs` : 'Facilities & Costs'}`;
+      : `Assisted Living in ${city.name}, CA — ${count > 1 ? `Compare ${count} Facilities${hasPriceData ? ' & Costs' : ''}` : 'Facilities & Costs'}`;
   } else {
     title = page > 1
       ? `Board & Care Homes in ${city.name}, CA${pageSuffix}`
@@ -372,12 +384,14 @@ const CityListing = ({ mode }: CityListingProps) => {
   // typical city/count combinations.
   let description: string;
   if (mode === 'assisted_living') {
-    description = count > 0
-      ? `Compare ${count} assisted living communities in ${city.name}, CA — real costs, license-verified senior living, and a free local advisor for families.`
+    description = count >= 5
+      ? `Compare ${count} assisted living facilities in ${city.name}, CA by size, ZIP code, and state license. See inspection results, costs, and free local help.`
+      : count > 0
+      ? `See ${count} assisted living ${count === 1 ? 'community' : 'communities'} in ${city.name}, CA by ${hasPriceData ? 'price, ' : ''}size and state license status, with a free local advisor for families.`
       : `${city.name}, CA assisted living and senior living guide. License-verified communities across the Sacramento metro and a free local advisor for families.`;
   } else {
     description = count > 0
-      ? `Compare ${count} licensed board & care homes (RCFEs, capacity 6 or fewer) in ${city.name}, CA. License-verified small senior care homes with a free advisor.`
+      ? `Compare ${count} licensed board & care homes (RCFEs, capacity 6 or fewer) in ${city.name}, CA. See state license status for each home, with a free local advisor.`
       : `Board & care homes (small RCFEs) in ${city.name}, CA — license-verified residential care for the elderly with a free local advisor for families.`;
   }
 
@@ -400,15 +414,12 @@ const CityListing = ({ mode }: CityListingProps) => {
     'senior care homes',
   ].filter(Boolean))).join(', ');
 
-  const faqEntries = buildFaqEntries(city, mode, count, priceMin, priceMax);
+  const showCityFacts = mode === 'assisted_living' && page === 1;
+  const faqEntries = buildFaqEntries(city, mode, count, priceLows.length, priceMin, priceMax);
 
-  // /assisted-living is a real hub page; /board-and-care-homes is not (yet).
-  // Only link the care-type crumb, and only list it in the schema, when its
-  // hub page exists — otherwise it leads to a "Location not found" page.
-  const hasHubPage = mode === 'assisted_living';
   const breadcrumbs = [
     { name: 'Home', url: '/' },
-    ...(hasHubPage ? [{ name: careWord, url: pathBase }] : []),
+    { name: careWord, url: pathBase },
     { name: city.name, url: path },
   ];
 
@@ -442,9 +453,7 @@ const CityListing = ({ mode }: CityListingProps) => {
                 <li><Link to="/" className="hover:text-teal-700">Home</Link></li>
                 <li aria-hidden="true"><ChevronRight size={14} className="text-neutral-400" /></li>
                 <li>
-                  {hasHubPage
-                    ? <Link to={pathBase} className="hover:text-teal-700">{careWord}</Link>
-                    : careWord}
+                  <Link to={pathBase} className="hover:text-teal-700">{careWord}</Link>
                 </li>
                 <li aria-hidden="true"><ChevronRight size={14} className="text-neutral-400" /></li>
                 <li className="text-neutral-800 font-medium">{city.name}</li>
@@ -462,14 +471,15 @@ const CityListing = ({ mode }: CityListingProps) => {
                 {count > 0 ? (
                   <>
                     The directory lists <strong>{count}</strong>{' '}
-                    {mode === 'assisted_living' ? 'license-verified assisted living facilities' : 'board & care homes'} in{' '}
-                    {city.name}, CA — from six-resident board & care homes to larger senior living
-                    communities{allCareTypes.length > 0 && (
+                    {countNoun} in{' '}
+                    {city.name}, CA{mode === 'assisted_living' && smallHomeCount > 0 && smallHomeCount < count && (
+                      <> — from six-resident board & care homes to larger senior living communities</>
+                    )}{allCareTypes.length > 0 && (
                       <>, covering {allCareTypes.map(careTypeLabel).join(', ')}</>
                     )}.
                     {' '}{city.description} {mode === 'board_and_care'
-                      ? 'Board & care homes are small, license-verified residential care facilities for the elderly (RCFEs) with a maximum of 6 residents.'
-                      : 'Compare monthly costs, licensed capacity, care type, and current CA Community Care Licensing status side by side.'}
+                      ? 'Board & care homes are small, licensed residential care facilities for the elderly (RCFEs) with a maximum of 6 residents.'
+                      : `Compare ${hasPriceData ? 'published prices, ' : ''}licensed capacity, care type, and CA Community Care Licensing status side by side.`}
                   </>
                 ) : (
                   <>
@@ -575,6 +585,11 @@ const CityListing = ({ mode }: CityListingProps) => {
           </div>
         </section>
 
+        {/* City-wide facts live on page one of the assisted living view only, so
+            the paginated and board & care URLs don't repeat them. */}
+        {showCityFacts && <CityInventory city={city} facilities={filtered} />}
+        {showCityFacts && <CityInspections city={city} />}
+
         {/* COST SECTION */}
         <section aria-labelledby="cost-heading" className="bg-neutral-50">
           <div className="container-custom py-12 md:py-16">
@@ -618,8 +633,11 @@ const CityListing = ({ mode }: CityListingProps) => {
                 </Link>.
               </p>
             )}
+            {showCityFacts && <StatewideCost city={city} />}
           </div>
         </section>
+
+        {showCityFacts && <CityLocalHelp city={city} />}
 
         {/* LOCAL CONTEXT */}
         <section aria-labelledby="local-context-heading" className="bg-white">
@@ -701,7 +719,7 @@ const CityListing = ({ mode }: CityListingProps) => {
                 </p>
                 <ul className="mt-6 space-y-2 text-white/90 text-sm">
                   <li>· No fee to families. We're paid by the community when there's a match.</li>
-                  <li>· Every community we recommend is CA-licensed and currently verified.</li>
+                  <li>· Ask us for any home's state license number and status before you tour.</li>
                   <li>· Your information is shared only with our advisors — never sold.</li>
                 </ul>
               </div>
@@ -734,6 +752,52 @@ const CityListing = ({ mode }: CityListingProps) => {
   );
 };
 
+/* ----------------------- statewide cost context ----------------------- */
+
+const StatewideCost = ({ city }: { city: City }) => {
+  const link = 'text-teal-700 hover:text-teal-800 font-medium underline underline-offset-2';
+  return (
+    <div className="mt-6 space-y-4 text-lg text-neutral-700 leading-relaxed max-w-3xl">
+      <p>
+        To judge a quote, start with the statewide figure. The median price of assisted living in California is{' '}
+        <strong>{formatPrice(STATE_MEDIAN.california)} a month</strong>, compared with{' '}
+        {formatPrice(STATE_MEDIAN.national)} nationally, for a private one-bedroom (
+        <a href={STATE_MEDIAN.url} target="_blank" rel="noopener noreferrer" className={link}>
+          {STATE_MEDIAN.source}
+        </a>
+        ). That is not a {city.name} price. A shared room in a small home can cost less, and memory care usually
+        costs more.
+      </p>
+      <p>
+        Ask every home for the full monthly total in writing: the base rate, the charge for your parent's level of
+        care, any move-in fee, and how often rates go up.
+      </p>
+      <p>
+        {hasAssistedLivingWaiver(city.county) ? (
+          <>
+            {city.name} is in {city.county} County, one of 15 counties in California's{' '}
+            <a href={ALW_URL} target="_blank" rel="noopener noreferrer" className={link}>Assisted Living Waiver</a>.
+            For people who qualify for Medi-Cal, it can pay for care, but not room and board. There is a waitlist,
+            and only homes on{' '}
+            <a href={ALW_HOMES_URL} target="_blank" rel="noopener noreferrer" className={link}>the state's list</a>{' '}
+            take part.
+          </>
+        ) : (
+          <>
+            {city.county} County is not in California's{' '}
+            <a href={ALW_URL} target="_blank" rel="noopener noreferrer" className={link}>Assisted Living Waiver</a>,
+            the Medi-Cal program that helps pay for care in assisted living. Sacramento County is the nearest county
+            that is.
+          </>
+        )}{' '}
+        <Link to="/resources/medi-cal-and-assisted-living" className={link}>
+          How Medi-Cal and assisted living work
+        </Link>
+      </p>
+    </div>
+  );
+};
+
 /* ----------------------- comparison snapshot ----------------------- */
 
 /**
@@ -749,7 +813,7 @@ const CityListing = ({ mode }: CityListingProps) => {
  * is 6 or fewer and `assisted_living` to everything, and never assigns
  * `memory_care` at all. The source CCLD roster has no dementia field to
  * derive it from. So all 24 `memory_care` tags in the dataset are hand-set on
- * the 24 curated records, and a "3 care types" tile on a 95-facility page was
+ * the 23 curated records, and a "3 care types" tile on a 95-facility page was
  * resting on 3 of them. Not a false claim, but far too soft for a page whose
  * entire pitch is license-verified data.
  *
@@ -783,7 +847,7 @@ const ComparisonSnapshot = ({
   if (licensedCount > 0) {
     tiles.push({
       value: String(licensedCount),
-      label: 'with a current CA license',
+      label: 'marked current on the state roster',
     });
   }
 
@@ -883,7 +947,7 @@ const VariantCrossLinks = ({
 /* ----------------------- empty-state + nearby-links blocks ----------------------- */
 
 const EmptyStateBlock = ({ city }: { city: City }) => {
-  const otherCities = CITIES.filter(c => SLUGS_WITH_DATA.has(c.slug) && c.slug !== city.slug);
+  const otherCities = nearestCitiesWithListings(city.slug, 'assisted_living');
   return (
     <div className="bg-sage-50 border border-teal-100 rounded-2xl p-8 md:p-12">
       <h2 className="font-serif text-2xl font-bold text-neutral-800">
@@ -926,29 +990,6 @@ const EmptyStateBlock = ({ city }: { city: City }) => {
   );
 };
 
-const GUIDE_LINKS: { title: string; blurb: string; to: string }[] = [
-  {
-    title: 'Assisted living vs. memory care',
-    blurb: 'Side-by-side comparison, who needs which, and how to decide.',
-    to: '/guides/assisted-living-vs-memory-care',
-  },
-  {
-    title: 'Board and care vs. assisted living',
-    blurb: 'Small 6-bed homes vs. larger communities — the trade-offs.',
-    to: '/guides/board-and-care-vs-assisted-living',
-  },
-  {
-    title: 'What is an RCFE?',
-    blurb: "California's senior care license explained, plus how to verify any community.",
-    to: '/guides/what-is-an-rcfe',
-  },
-  {
-    title: 'Does Medi-Cal pay for assisted living?',
-    blurb: "What Medi-Cal covers, what the Assisted Living Waiver does, and what doesn't qualify.",
-    to: '/resources/medi-cal-and-assisted-living',
-  },
-];
-
 const RelatedGuidesBlock = () => (
   <section aria-labelledby="related-guides-heading" className="bg-neutral-50">
     <div className="container-custom py-12 md:py-16">
@@ -985,16 +1026,16 @@ const RelatedGuidesBlock = () => (
 );
 
 const NearbyCitiesBlock = ({ currentSlug, mode }: { currentSlug: string; mode: ListingMode }) => {
-  const cities = nearestCitiesWithListings(currentSlug, 4);
+  const cities = nearestCitiesWithListings(currentSlug, mode);
   if (cities.length === 0) return null;
   const { careWord, pathBase: basePath } = MODE_CONFIG[mode];
   return (
     <section aria-labelledby="nearby-heading" className="bg-white">
       <div className="container-custom py-12 md:py-16">
         <h2 id="nearby-heading" className="font-serif text-2xl md:text-3xl font-bold text-neutral-800">
-          {careWord} in nearby Sacramento-area cities
+          {careWord} in nearby cities
         </h2>
-        <ul className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <ul className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-4">
           {cities.map(c => (
             <li key={c.slug}>
               <Link

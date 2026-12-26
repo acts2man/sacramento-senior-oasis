@@ -82,7 +82,7 @@ const Communities = () => {
               </h1>
               <p className="mt-5 text-lg text-neutral-700 leading-relaxed">
                 The directory currently lists <strong>{total}</strong>{' '}
-                license-verified senior care communities across <strong>{cityCount}</strong>{' '}
+                senior care communities across <strong>{cityCount}</strong>{' '}
                 Sacramento-metro cities — assisted living, memory care, and small
                 board &amp; care homes (RCFEs). Pick a city to see who's open and what families pay.
               </p>
@@ -130,7 +130,7 @@ const Communities = () => {
               </li>
               <li>
                 <Link
-                  to="/board-and-care-homes/sacramento"
+                  to="/board-and-care-homes"
                   className="block h-full bg-sage-50 border border-teal-100 rounded-xl p-5 hover:border-teal-300 hover:shadow-md transition-all group"
                 >
                   <Building2 size={18} className="text-teal-700" aria-hidden="true" />
@@ -138,7 +138,7 @@ const Communities = () => {
                     Board &amp; Care Homes
                   </p>
                   <p className="mt-1 text-sm text-neutral-600">
-                    Small, license-verified residential homes (6 residents or fewer).
+                    Small, licensed residential homes (6 residents or fewer).
                   </p>
                 </Link>
               </li>
@@ -153,7 +153,7 @@ const Communities = () => {
               Browse by city
             </h2>
             <p className="mt-3 text-neutral-700 max-w-2xl">
-              Every Sacramento-metro city with at least one license-verified community in the directory, grouped by county. Each link goes to that city's assisted-living page.
+              Every Sacramento-metro city with at least one community in the directory, grouped by county. Each link goes to that city's assisted-living page.
             </p>
             <div className="mt-8 space-y-10">
               {grouped.map(({ county, cities }) => (

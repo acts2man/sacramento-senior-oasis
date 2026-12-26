@@ -138,8 +138,7 @@ Specific rules:
 3. **Facility page linking:** breadcrumb via city, same-city "similar communities",
    link to city page and one guide. Affects 766 URLs.
 4. **Create `/guides` and `/resources` hubs**, add them to header/footer and sitemap.
-5. Fix schema defects: SearchAction param, missing `/og/default.png`, absolute OG
-   image, `additionalType`, `noindex` on admin/login and the not-found view.
+5. ~~Fix schema defects, OG image, `noindex` on admin/login~~ (done 2026-12-26).
 6. Thicken the homepage and top city pages (Sacramento, Roseville, Elk Grove, Citrus
    Heights, Carmichael, Folsom) with local, sourced content.
 7. Cost-of-care page once a cited Genworth/CareScout figure is wired into

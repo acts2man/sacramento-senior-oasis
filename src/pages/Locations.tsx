@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import LocationCard from '../components/LocationCard';
@@ -10,6 +10,7 @@ import { locations, searchLocations } from '../data/locations';
 import type { CareType, Facility } from '../types/facility';
 import { generatePageSEO } from '../utils/seoUtils';
 import { SITE_URL } from '../lib/constants';
+import { hasNonTrackingParams, legacyLocationsRedirect } from '../lib/locationsParams';
 import { Filter, MapPin, SlidersHorizontal, X } from 'lucide-react';
 import JsonLd from '../components/JsonLd';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../lib/schema';
@@ -123,14 +124,20 @@ const Locations = () => {
    * is still empty, and a crawler that snapshots early would otherwise see an
    * indexable page. The URL is correct immediately.
    *
+   * Links that only carry tracking tags (utm_*, gclid, fbclid...) show the plain
+   * directory, so they stay indexable and canonicalise to clean /locations.
+   *
    * The canonical is self-referencing while a query string is present. Pointing
    * it at the clean /locations would contradict the noindex and risk Google
    * applying the noindex to /locations itself.
    */
-  const hasQueryString = location.search.length > 1;
+  const hasQueryString = hasNonTrackingParams(location.search);
   const canonical = hasQueryString
     ? `${SITE_URL}/locations${location.search}`
     : `${SITE_URL}/locations`;
+
+  const legacyTarget = legacyLocationsRedirect(location.search);
+  if (legacyTarget) return <Navigate to={legacyTarget} replace />;
 
   return (
     <div className="flex flex-col min-h-screen">

@@ -151,7 +151,7 @@ const CommunitiesNavDropdown = () => {
                 </li>
                 <li>
                   <Link
-                    to="/board-and-care-homes/sacramento"
+                    to="/board-and-care-homes"
                     role="menuitem"
                     onClick={() => setOpen(false)}
                     className="text-sm font-medium text-senior-slate hover:text-senior-blue transition-colors"
@@ -187,6 +187,14 @@ const CommunitiesNavDropdown = () => {
                     aria-hidden="true"
                   />
                 </span>
+              </Link>
+              <Link
+                to="/guides"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="mt-3 text-sm font-medium text-senior-slate hover:text-senior-blue transition-colors"
+              >
+                Guides for families
               </Link>
               <Link
                 to="/locations"

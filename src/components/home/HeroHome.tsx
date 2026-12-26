@@ -6,6 +6,9 @@ import { BRAND_NAME } from '../../lib/constants';
 import poster1 from '../../assets/hero/scene-1-family.jpg';
 
 const FACILITY_COUNT = locations.length;
+// Listings matched to a state licence record. Not the same as "every listing":
+// a few curated homes have no matching CCLD record yet.
+const LICENSE_MATCHED_COUNT = locations.filter(f => f.license_number).length;
 const CITY_COUNT = new Set(locations.map(f => f.city)).size;
 
 // Cinematic 4-scene loop powering the hero background. Files live in /public
@@ -32,7 +35,7 @@ interface ChipLink {
 const QUICK_CHIPS: ChipLink[] = [
   { label: 'Assisted Living', href: '/assisted-living' },
   { label: 'Memory Care', href: '/memory-care' },
-  { label: 'Board & Care Homes', href: '/locations?care_type=board_and_care' },
+  { label: 'Board & Care Homes', href: '/board-and-care-homes' },
   // No listing data on Medi-Cal, pets or languages yet, so these chips used to
   // open the full unfiltered list. Medi-Cal now opens the guide that explains
   // how it works; add filter chips back once the listings carry that data.
@@ -48,6 +51,9 @@ const HeroHome = () => {
   const [activeLayer, setActiveLayer] = useState<0 | 1>(0);
   const [srcA, setSrcA] = useState(HERO_CLIPS[0]);
   const [srcB, setSrcB] = useState(HERO_CLIPS[1 % HERO_CLIPS.length]);
+  // The hidden layer waits until the first clip is playing, so the two don't
+  // compete for bandwidth while the page is loading.
+  const [firstClipPlaying, setFirstClipPlaying] = useState(false);
   const indexRef = useRef(0);
   const videoARef = useRef<HTMLVideoElement>(null);
   const videoBRef = useRef<HTMLVideoElement>(null);
@@ -103,13 +109,14 @@ const HeroHome = () => {
         playsInline
         preload="auto"
         poster={poster1}
+        onPlaying={() => setFirstClipPlaying(true)}
         onEnded={() => handleEnded(0)}
         aria-hidden="true"
       />
       <video
         ref={videoBRef}
         key={srcB}
-        src={srcB}
+        src={firstClipPlaying ? srcB : undefined}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${activeLayer === 1 ? 'opacity-100' : 'opacity-0'}`}
         muted
         playsInline
@@ -136,7 +143,7 @@ const HeroHome = () => {
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/25 text-white rounded-full px-4 py-2 text-sm font-medium shadow-sm">
             <ShieldCheck size={16} className="text-teal-200" aria-hidden="true" />
             <span>
-              {FACILITY_COUNT} licensed communities · verified with CA Community Care Licensing
+              {FACILITY_COUNT} communities · {LICENSE_MATCHED_COUNT} matched to a CA Community Care Licensing record
             </span>
           </div>
 
@@ -149,7 +156,7 @@ const HeroHome = () => {
 
           <p className="mt-6 text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl mx-auto drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">
             Compare assisted living, memory care, and board &amp; care homes across the Sacramento metro.
-            Real costs, real licensing data, and a free local advisor to help your family decide.
+            State licensing data, prices where homes publish them, and a free local advisor to help your family decide.
           </p>
 
           {/* Smart search — opaque white card stays readable on any video frame */}
@@ -221,8 +228,8 @@ const HeroHome = () => {
               <dd className="font-serif text-2xl md:text-3xl font-bold text-white mt-1 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">{CITY_COUNT}</dd>
             </div>
             <div className="text-center">
-              <dt className="text-sm text-white/80">License-verified</dt>
-              <dd className="font-serif text-2xl md:text-3xl font-bold text-white mt-1 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">100%</dd>
+              <dt className="text-sm text-white/80">Matched to a state license</dt>
+              <dd className="font-serif text-2xl md:text-3xl font-bold text-white mt-1 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">{LICENSE_MATCHED_COUNT}</dd>
             </div>
             <div className="text-center">
               <dt className="text-sm text-white/80">For families</dt>

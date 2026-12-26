@@ -4,7 +4,7 @@ import { Menu, X, Mail, ChevronDown, Facebook, Instagram, Linkedin, LogIn, Phone
 import { BRAND_NAME, DIRECTORY_PHONE, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
 import { topCitiesByInventory } from '../lib/cityInventory';
 import CommunitiesNavDropdown from './CommunitiesNavDropdown';
-const logo = '/logo-header.svg';
+const logo = '/logo-header.webp';
 
 const CONTACT_EMAIL = 'care@sacramentoelderlycare.com';
 
@@ -91,8 +91,8 @@ const Header = () => {
             <img
               src={logo}
               alt={BRAND_NAME}
-              width={1920}
-              height={395}
+              width={940}
+              height={193}
               decoding="async"
               loading="eager"
               className="h-16 md:h-24 w-auto object-contain [image-rendering:auto]"
@@ -211,7 +211,7 @@ const Header = () => {
                         </li>
                         <li>
                           <Link
-                            to="/board-and-care-homes/sacramento"
+                            to="/board-and-care-homes"
                             className="text-sm text-senior-slate hover:text-senior-blue"
                             onClick={toggleMenu}
                           >
@@ -229,6 +229,9 @@ const Header = () => {
               </Link>
               <Link to="/memory-care" className="text-senior-slate hover:text-senior-blue font-medium transition-colors px-2 py-1" onClick={toggleMenu}>
                 Memory Care
+              </Link>
+              <Link to="/guides" className="text-senior-slate hover:text-senior-blue font-medium transition-colors px-2 py-1" onClick={toggleMenu}>
+                Guides
               </Link>
               <Link to="/contact" className="text-senior-slate hover:text-senior-blue font-medium transition-colors px-2 py-1" onClick={toggleMenu}>
                 Contact

@@ -282,7 +282,7 @@ const BoardAndCareVsAssistedLivingGuide = () => (
         <Link to="/board-and-care-homes/sacramento">
           Board &amp; care homes in Sacramento
         </Link>{' '}
-        — small license-verified RCFEs in the city
+        — small licensed RCFEs in the city
       </li>
       <li>
         <Link to="/assisted-living/sacramento">Assisted living in Sacramento</Link> —

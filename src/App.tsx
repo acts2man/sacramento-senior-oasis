@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,6 +8,8 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import Communities from "./pages/Communities";
+import BoardAndCareHomes from "./pages/BoardAndCareHomes";
+import Guides from "./pages/Guides";
 import Locations from "./pages/Locations";
 import LocationDetail from "./pages/LocationDetail";
 import About from "./pages/About";
@@ -16,16 +19,19 @@ import AssistedLiving from "./pages/AssistedLiving";
 import CityListing from "./pages/CityListing";
 import AssistedLivingVsMemoryCareGuide from "./pages/AssistedLivingVsMemoryCareGuide";
 import WhatIsAnRcfeGuide from "./pages/WhatIsAnRcfeGuide";
+import CheckLicenseGuide from "./pages/CheckLicenseGuide";
 import BoardAndCareVsAssistedLivingGuide from "./pages/BoardAndCareVsAssistedLivingGuide";
 import MediCalAndAssistedLivingGuide from "./pages/MediCalAndAssistedLivingGuide";
 import NextSteps from "./pages/NextSteps";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./contexts/AuthContext";
-import Login from "./pages/admin/Login";
-import AdminLayout from "./pages/admin/AdminLayout";
-import Dashboard from "./pages/admin/Dashboard";
-import Leads from "./pages/admin/Leads";
-import ComingSoon from "./pages/admin/ComingSoon";
+
+// Staff pages load on demand so visitors never download them.
+const Login = lazy(() => import("./pages/admin/Login"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Leads = lazy(() => import("./pages/admin/Leads"));
+const ComingSoon = lazy(() => import("./pages/admin/ComingSoon"));
 
 const queryClient = new QueryClient();
 
@@ -56,6 +62,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/communities" element={<Communities />} />
@@ -65,10 +72,13 @@ const App = () => (
               <Route path="/assisted-living/:citySlug" element={<CityListing mode="assisted_living" />} />
               <Route path="/assisted-living/:citySlug/page/:page" element={<CityListing mode="assisted_living" />} />
               <Route path="/senior-living/:citySlug" element={<SeniorLivingRedirect />} />
+              <Route path="/board-and-care-homes" element={<BoardAndCareHomes />} />
               <Route path="/board-and-care-homes/:citySlug" element={<CityListing mode="board_and_care" />} />
               <Route path="/board-and-care-homes/:citySlug/page/:page" element={<CityListing mode="board_and_care" />} />
+              <Route path="/guides" element={<Guides />} />
               <Route path="/guides/assisted-living-vs-memory-care" element={<AssistedLivingVsMemoryCareGuide />} />
               <Route path="/guides/what-is-an-rcfe" element={<WhatIsAnRcfeGuide />} />
+              <Route path="/guides/check-assisted-living-license" element={<CheckLicenseGuide />} />
               <Route path="/guides/board-and-care-vs-assisted-living" element={<BoardAndCareVsAssistedLivingGuide />} />
               <Route path="/resources/medi-cal-and-assisted-living" element={<MediCalAndAssistedLivingGuide />} />
               <Route path="/about" element={<About />} />
@@ -86,6 +96,7 @@ const App = () => (
               <Route path="/:id" element={<LocationDetail />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

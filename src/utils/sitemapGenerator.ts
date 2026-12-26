@@ -5,7 +5,9 @@ import { SITE_URL } from '../lib/constants';
 
 export const generateSitemap = () => {
   const baseUrl = SITE_URL;
-  const currentDate = new Date().toISOString().split('T')[0];
+
+  // No <lastmod>: it used to be the build date on every URL, which tells Google
+  // all pages changed on every deploy. Add it back only with real per-page dates.
 
   // Static pages with their priorities and change frequencies.
   // /communities is the hub that points to every city page — given its
@@ -16,6 +18,8 @@ export const generateSitemap = () => {
     { url: 'communities', priority: '0.9', changefreq: 'weekly' },
     { url: 'locations', priority: '0.9', changefreq: 'weekly' },
     { url: 'assisted-living', priority: '0.8', changefreq: 'monthly' },
+    { url: 'board-and-care-homes', priority: '0.8', changefreq: 'weekly' },
+    { url: 'guides', priority: '0.7', changefreq: 'monthly' },
     { url: 'memory-care', priority: '0.8', changefreq: 'monthly' },
     { url: 'contact', priority: '0.7', changefreq: 'monthly' },
   ];
@@ -68,6 +72,7 @@ export const generateSitemap = () => {
   const guidePages = [
     { url: 'guides/assisted-living-vs-memory-care', priority: '0.7', changefreq: 'monthly' },
     { url: 'guides/what-is-an-rcfe', priority: '0.7', changefreq: 'monthly' },
+    { url: 'guides/check-assisted-living-license', priority: '0.7', changefreq: 'monthly' },
     { url: 'guides/board-and-care-vs-assisted-living', priority: '0.7', changefreq: 'monthly' },
     { url: 'resources/medi-cal-and-assisted-living', priority: '0.7', changefreq: 'monthly' },
   ];
@@ -80,7 +85,6 @@ export const generateSitemap = () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allPages.map(page => `  <url>
     <loc>${baseUrl}/${page.url}</loc>
-    <lastmod>${currentDate}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
   </url>`).join('\n')}
