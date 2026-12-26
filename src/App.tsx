@@ -18,6 +18,7 @@ import AssistedLivingVsMemoryCareGuide from "./pages/AssistedLivingVsMemoryCareG
 import WhatIsAnRcfeGuide from "./pages/WhatIsAnRcfeGuide";
 import BoardAndCareVsAssistedLivingGuide from "./pages/BoardAndCareVsAssistedLivingGuide";
 import MediCalAndAssistedLivingGuide from "./pages/MediCalAndAssistedLivingGuide";
+import NextSteps from "./pages/NextSteps";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./contexts/AuthContext";
 import Login from "./pages/admin/Login";
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="/resources/medi-cal-and-assisted-living" element={<MediCalAndAssistedLivingGuide />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/next-steps/:leadId" element={<NextSteps />} />
               <Route path="/login" element={<Login />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Dashboard />} />
