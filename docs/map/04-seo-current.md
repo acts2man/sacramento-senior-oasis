@@ -96,7 +96,7 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
 - `/communities` hub links every populated city.
 - `/board-and-care-homes` hub links every city with small homes. It targets the region; "in
   Sacramento" belongs to `/board-and-care-homes/sacramento`. Menus and the footer link the hub.
-- `/guides` hub lists all four guides and is their breadcrumb parent, including the Medi-Cal page
+- `/guides` hub lists all five guides and is their breadcrumb parent, including the Medi-Cal page
   under `/resources`.
 - Every home licensed for six or fewer is tagged board & care: by the importer for roster
   records, and in `src/data/locations.ts` for curated ones.

@@ -18,8 +18,13 @@ export const GUIDE_LINKS: GuideLink[] = [
   },
   {
     title: 'What is an RCFE?',
-    blurb: "California's senior care license explained, plus how to verify any community.",
+    blurb: "California's senior care license explained, and what it does and doesn't cover.",
     to: '/guides/what-is-an-rcfe',
+  },
+  {
+    title: 'How to check a home\'s license',
+    blurb: 'Find any home on the state\'s free search, and read its citations and complaints.',
+    to: '/guides/check-assisted-living-license',
   },
   {
     title: 'Does Medi-Cal pay for assisted living?',

@@ -10,7 +10,7 @@ import { buildBreadcrumbSchema, buildPageListSchema } from '../lib/schema';
 
 const TITLE = 'Senior Care Guides for Sacramento Families';
 const DESCRIPTION =
-  'Plain-language guides for California families: memory care vs. assisted living, small board and care homes, what an RCFE license means, and what Medi-Cal may cover.';
+  'Plain-language guides for California families: memory care vs. assisted living, board and care homes, how to check a license, and what Medi-Cal may cover.';
 
 const nextSteps = [
   { label: 'Assisted living in Sacramento', to: '/assisted-living/sacramento' },

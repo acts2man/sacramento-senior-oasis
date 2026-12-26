@@ -72,6 +72,7 @@ export const generateSitemap = () => {
   const guidePages = [
     { url: 'guides/assisted-living-vs-memory-care', priority: '0.7', changefreq: 'monthly' },
     { url: 'guides/what-is-an-rcfe', priority: '0.7', changefreq: 'monthly' },
+    { url: 'guides/check-assisted-living-license', priority: '0.7', changefreq: 'monthly' },
     { url: 'guides/board-and-care-vs-assisted-living', priority: '0.7', changefreq: 'monthly' },
     { url: 'resources/medi-cal-and-assisted-living', priority: '0.7', changefreq: 'monthly' },
   ];

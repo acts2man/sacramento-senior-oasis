@@ -19,6 +19,7 @@ import { generateLocationSEO, CITY_ROLLUP_LINKS } from '../utils/seoUtils';
 import { DIRECTORY_PHONE, SITE_URL, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
 import { buildBreadcrumbSchema, buildLocalBusinessSchema } from '../lib/schema';
 import { careTypeLabel } from '../lib/careTypes';
+import { stateLicenseRecordUrl } from '../lib/stateLicense';
 import {
   MapPin,
   Mail,
@@ -377,7 +378,7 @@ const LocationDetail = () => {
 const LicensePanel = ({ facility }: { facility: Facility }) => {
   const isProbation = facility.license_status === 'on_probation';
   const isCurrent = facility.license_status === 'current';
-  const cldUrl = 'https://www.cdss.ca.gov/inforesources/community-care-licensing/facility-search';
+  const recordUrl = stateLicenseRecordUrl(facility.license_number);
 
   const dateLabel = facility.license_effective_date
     ? new Date(facility.license_effective_date + 'T00:00:00').toLocaleDateString('en-US', {
@@ -456,15 +457,20 @@ const LicensePanel = ({ facility }: { facility: Facility }) => {
         )}
       </dl>
 
-      <a
-        href={cldUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800"
-      >
-        View CCLD record
-        <ExternalLink size={14} aria-hidden="true" />
-      </a>
+      <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+        <a
+          href={recordUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-teal-700 hover:text-teal-800"
+        >
+          See inspections and citations on the state&apos;s site
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+        <Link to="/guides/check-assisted-living-license" className="text-teal-700 hover:text-teal-800">
+          How to read the record
+        </Link>
+      </p>
     </div>
   );
 };
