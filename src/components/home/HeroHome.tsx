@@ -51,6 +51,9 @@ const HeroHome = () => {
   const [activeLayer, setActiveLayer] = useState<0 | 1>(0);
   const [srcA, setSrcA] = useState(HERO_CLIPS[0]);
   const [srcB, setSrcB] = useState(HERO_CLIPS[1 % HERO_CLIPS.length]);
+  // The hidden layer waits until the first clip is playing, so the two don't
+  // compete for bandwidth while the page is loading.
+  const [firstClipPlaying, setFirstClipPlaying] = useState(false);
   const indexRef = useRef(0);
   const videoARef = useRef<HTMLVideoElement>(null);
   const videoBRef = useRef<HTMLVideoElement>(null);
@@ -106,13 +109,14 @@ const HeroHome = () => {
         playsInline
         preload="auto"
         poster={poster1}
+        onPlaying={() => setFirstClipPlaying(true)}
         onEnded={() => handleEnded(0)}
         aria-hidden="true"
       />
       <video
         ref={videoBRef}
         key={srcB}
-        src={srcB}
+        src={firstClipPlaying ? srcB : undefined}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${activeLayer === 1 ? 'opacity-100' : 'opacity-0'}`}
         muted
         playsInline
