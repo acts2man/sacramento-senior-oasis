@@ -3,7 +3,7 @@
  *
  * Two data sources merge here:
  *
- *   1. CURATED_FACILITIES — the original hand-maintained 24 records, with
+ *   1. CURATED_FACILITIES — the original hand-maintained 23 records, with
  *      rich descriptions, photo sets, and partner flags. Edit in curated.ts.
  *
  *   2. IMPORTED_FACILITIES — license-verified RCFE records pulled from the

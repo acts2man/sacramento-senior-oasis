@@ -750,7 +750,7 @@ const CityListing = ({ mode }: CityListingProps) => {
  * is 6 or fewer and `assisted_living` to everything, and never assigns
  * `memory_care` at all. The source CCLD roster has no dementia field to
  * derive it from. So all 24 `memory_care` tags in the dataset are hand-set on
- * the 24 curated records, and a "3 care types" tile on a 95-facility page was
+ * the 23 curated records, and a "3 care types" tile on a 95-facility page was
  * resting on 3 of them. Not a false claim, but far too soft for a page whose
  * entire pitch is license-verified data.
  *

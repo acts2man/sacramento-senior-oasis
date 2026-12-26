@@ -112,7 +112,7 @@ src/data/cities.ts                    23 city records: name, slug, county, descr
 | `SEO.tsx` | every page | Only place a title/description/canonical/robots tag may be set |
 | `JsonLd.tsx` | every page | Emits one `<script type="application/ld+json">`, escapes `<` |
 | `lib/schema/builders.ts` | pages | Organization, WebSite, LodgingBusiness, ItemList, BreadcrumbList, Article, FAQPage |
-| `utils/seoUtils.ts` | LocationDetail, About, Contact, Locations | Per-facility title/description overrides (24 curated), `CITY_ROLLUP_LINKS`, generic page SEO |
+| `utils/seoUtils.ts` | LocationDetail, About, Contact, Locations | Per-facility title/description overrides (23 curated), `CITY_ROLLUP_LINKS`, generic page SEO |
 | `InquiryForm.tsx` | Contact, CityListing, LocationDetail | Lead capture → `leads` insert → `notify-lead` invoke |
 | `ClaimListingDialog.tsx` (via `community/DisclaimerAndClaim.tsx`) | LocationDetail | Owner claim → `claim_requests` insert → `notify-claim` invoke |
 | `Header.tsx`, `CommunitiesNavDropdown.tsx`, `Footer.tsx` | every page | Global nav: Home, About, Assisted Living, Memory Care, Contact, Communities dropdown (top cities by inventory), footer popular cities |

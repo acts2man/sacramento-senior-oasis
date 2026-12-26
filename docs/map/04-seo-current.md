@@ -77,9 +77,11 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   only tracking tags (utm, gclid...) stay indexable with the clean canonical. See
   `src/lib/locationsParams.ts`.
 - Sitemap no longer emits `<lastmod>` (it was the build date on all URLs).
-- "License-verified" is not used as a claim about every listing. 919 of 922 listings match a state
-  licence record, 911 are marked current and 8 on probation. Unmatched: `bella-villa`,
-  `love-and-serenity-iii`, `love-and-serenity-of-vintage-park`.
+- "License-verified" is not used as a claim about every listing: licences change after the roster
+  export. All 919 listings match a state licence record; 911 are marked current, 8 on probation.
+- Two homes were renamed to their licensed names (Troy, 2026-12-26) and their old URLs 301 to the
+  new ones: `bella-villa` and `love-and-serenity-of-vintage-park`. `love-and-serenity-iii` was
+  removed and returns a 404. See `public/_redirects`.
 - Items 1 (raw HTML is the same shell for every URL) and 2 (unknown URLs return 200) are still
   true on the live site.
 
@@ -105,7 +107,7 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
 
 - 4 long-form guides (RCFE, AL vs memory care, board & care vs AL, Medi-Cal).
 - 23 city records with short descriptions; hospitals listed only where certain.
-- 24 curated facility descriptions; 742 imported records with generated, fact-only
+- 23 curated facility descriptions; 896 imported records with generated, fact-only
   descriptions from CCLD data (name, address, capacity, licence date).
 - No cost-of-care pages (blocked on a cited cost source), no comparison pages, no
   Spanish section, no neighborhood pages yet.

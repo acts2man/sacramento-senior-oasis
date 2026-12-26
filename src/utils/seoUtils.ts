@@ -69,9 +69,9 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
     title: `Golden Legacy Elderly Care III - Greenhaven Assisted Senior Living | ${BRAND_SUFFIX}`,
     description: 'Golden Legacy Elderly Care III is a senior care home in Sacramento, CA at 7695 River Village Dr, in the Greenhaven neighborhood. Compare amenities, services, and pricing.'
   },
-  'bella-villa': {
-    title: `Bella Villa Elderly Care II Assisted Living | ${BRAND_SUFFIX}`,
-    description: 'Bella Villa Elderly Care II is a senior care home in Sacramento, CA at 3612 Eastern Ave, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
+  'golden-heritage-senior-care-ii-sacramento': {
+    title: `Golden Heritage Senior Care II | ${BRAND_SUFFIX}`,
+    description: 'Golden Heritage Senior Care II is a senior care home in Sacramento, CA at 3612 Eastern Ave, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
   },
   'love-and-comfort-elderly-care': {
     title: `Love and Comfort - Assisted Living Care Home | ${BRAND_SUFFIX}`,
@@ -84,10 +84,6 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
   'love-and-serenity-ii': {
     title: `Love And Serenity II - Assisted Living For The Elderly | ${BRAND_SUFFIX}`,
     description: 'Love And Serenity II is a senior care home in Sacramento, CA at 5942 Park Village St, with a holistic approach to senior wellness. Compare amenities, services, and pricing.'
-  },
-  'love-and-serenity-iii': {
-    title: `Love and Serenity III - Greenhaven Assisted Living Community | ${BRAND_SUFFIX}`,
-    description: 'Love and Serenity III is a senior care home in Sacramento, CA at 573 Shaw River Way, offering a family-like environment. Compare amenities, services, and pricing.'
   },
   // De-optimised for city-level Elk Grove queries on purpose. See the note on
   // CITY_ROLLUP_LINKS at the bottom of this file before changing any of these
@@ -102,9 +98,9 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
     title: `Love and Serenity of Elk Grove II - Senior Care | ${BRAND_SUFFIX}`,
     description: 'Love and Serenity of Elk Grove II is a senior care home in Elk Grove, CA at 9279 Orange Crest Ct, with well-maintained private rooms. Compare amenities, services, and pricing.'
   },
-  'love-and-serenity-of-vintage-park': {
-    title: `Love and Serenity of Vintage Park - Senior Care Home | ${BRAND_SUFFIX}`,
-    description: 'Love and Serenity of Vintage Park is a senior care home in Sacramento, CA at 8901 Sonoma Valley Way, offering a peaceful residential setting. Compare amenities, services, and pricing.'
+  'sacramento-senior-living-iii-sacramento': {
+    title: `Sacramento Senior Living III | ${BRAND_SUFFIX}`,
+    description: 'Sacramento Senior Living III is a senior care home in Sacramento, CA at 8901 Sonoma Valley Way, offering a peaceful residential setting. Compare amenities, services, and pricing.'
   },
   'sacramento-senior-living': {
     title: `Sacramento Senior Living | ${BRAND_SUFFIX}`,
