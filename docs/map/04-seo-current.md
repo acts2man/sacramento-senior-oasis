@@ -136,7 +136,7 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   - assisted living sacramento california · 1,000 · #34 · `/`
   - assisted living facility sacramento ca · 1,000 · #63 · `/assisted-living/sacramento`
   - senior care home / care home for seniors / elderly care home · 1,600–2,900 · #14–17 · `/locations`
-  - rcfe meaning · 1,000 · #38 · `/guides/what-is-an-rcfe`
+  - rcfe meaning · 1,000 · #38 · `/guides/what-is-an-rcfe` (retitled "RCFE Meaning" 2026-12-26)
   - Facility-name queries (Terraces of Roseville, Revere Court, Prairie City Landing,
     Oakmont of Roseville, Rose Arbor Village…) · 1,000–1,300 · #19–37 · facility pages
   - Elverta queries · 6,600 · #16–30 · `/assisted-living/elverta` (place-name intent,
