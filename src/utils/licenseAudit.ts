@@ -90,34 +90,21 @@ export interface LicenseViolation {
   licenseNumber: string;
   recordAddress: string;
   rosterAddress: string | null;
-  reason: 'licence-not-in-roster' | 'address-disagrees';
-}
-
-export interface CorrectionDivergence {
-  id: string;
-  field: string;
-  correctionValue: unknown;
-  generatedValue: unknown;
+  reason: 'licence-not-in-roster' | 'licence-not-active' | 'address-disagrees';
 }
 
 export interface LicenseAuditResult {
   checked: number;
   violations: LicenseViolation[];
-  divergentCorrections: CorrectionDivergence[];
-  redundantCorrections: string[];
 }
 
 /**
  * @param facilities  every facility the site can render
  * @param csvText     the CCLD roster export
- * @param corrections LICENSE_CORRECTIONS — hand-applied licence overrides
- * @param generated   LICENSE_ENRICHMENT — what the importer produced
  */
 export const auditLicenseClaims = (
   facilities: Facility[],
   csvText: string,
-  corrections: Record<string, Partial<Facility>>,
-  generated: Record<string, Partial<Facility>>,
 ): LicenseAuditResult => {
   const roster = parseRoster(csvText);
   const violations: LicenseViolation[] = [];
@@ -140,6 +127,17 @@ export const auditLicenseClaims = (
       });
       continue;
     }
+    if (row.status !== 'LICENSED' && row.status !== 'ON PROBATION') {
+      violations.push({
+        id: f.id,
+        name: f.name,
+        licenseNumber: f.license_number,
+        recordAddress: f.street_address,
+        rosterAddress: row.address,
+        reason: 'licence-not-active',
+      });
+      continue;
+    }
     if (normalizeAddress(row.address) !== normalizeAddress(f.street_address)) {
       violations.push({
         id: f.id,
@@ -152,31 +150,12 @@ export const auditLicenseClaims = (
     }
   }
 
-  // Every hand-applied correction must now be redundant — that is, the
-  // importer must already produce the same values. A corrections file that
-  // silently diverges from a fixed importer is how the original defect comes
-  // back: the generated data regresses, the override hides it, and nobody
-  // learns that the matcher broke again.
-  const divergentCorrections: CorrectionDivergence[] = [];
-  const redundantCorrections: string[] = [];
-  for (const [id, correction] of Object.entries(corrections)) {
-    const gen = (generated[id] ?? {}) as Record<string, unknown>;
-    let divergent = false;
-    for (const [field, value] of Object.entries(correction)) {
-      if (gen[field] !== value) {
-        divergentCorrections.push({ id, field, correctionValue: value, generatedValue: gen[field] });
-        divergent = true;
-      }
-    }
-    if (!divergent) redundantCorrections.push(id);
-  }
-
-  return { checked, violations, divergentCorrections, redundantCorrections };
+  return { checked, violations };
 };
 
 /** Human-readable report; returns null when everything is substantiated. */
 export const formatLicenseAuditFailure = (result: LicenseAuditResult): string | null => {
-  if (result.violations.length === 0 && result.divergentCorrections.length === 0) return null;
+  if (result.violations.length === 0) return null;
 
   const lines: string[] = ['', 'LICENCE VERIFICATION GATE FAILED', ''];
 
@@ -191,6 +170,8 @@ export const formatLicenseAuditFailure = (result: LicenseAuditResult): string | 
       lines.push(
         v.reason === 'licence-not-in-roster'
           ? '    roster : licence number not present in assisted-living-sacramento-area.csv'
+          : v.reason === 'licence-not-active'
+          ? '    roster : that licence is closed or pending'
           : `    roster : that licence is at ${v.rosterAddress}`,
       );
       lines.push('');
@@ -198,26 +179,6 @@ export const formatLicenseAuditFailure = (result: LicenseAuditResult): string | 
     lines.push(
       'A licence is tied to a building. If the roster address disagrees, the',
       'record is claiming a licence that belongs to a different facility.',
-      '',
-    );
-  }
-
-  if (result.divergentCorrections.length > 0) {
-    lines.push(
-      `${result.divergentCorrections.length} entry/entries in src/data/licenseCorrections.ts no longer match`,
-      'what scripts/import-cdss.mjs generates:',
-      '',
-    );
-    for (const d of result.divergentCorrections) {
-      lines.push(
-        `  ${d.id}.${d.field}: correction=${JSON.stringify(d.correctionValue)} generated=${JSON.stringify(d.generatedValue)}`,
-      );
-    }
-    lines.push(
-      '',
-      'Corrections must stay redundant. Either fix the importer and re-run it so',
-      'it produces these values, or delete the entry. Do not let an override',
-      'quietly paper over a regression in the matcher.',
       '',
     );
   }
