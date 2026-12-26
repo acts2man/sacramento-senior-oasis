@@ -55,6 +55,7 @@ throwaway local Postgres (see `AGENTS.md`).
 | `/senior-living/:citySlug` | redirect | no | 301 → `/assisted-living/:citySlug` (`_redirects` + client `Navigate`) |
 | `/guides/assisted-living-vs-memory-care` | `AssistedLivingVsMemoryCareGuide` | yes | via `GuideArticle` |
 | `/guides/what-is-an-rcfe` | `WhatIsAnRcfeGuide` | yes | |
+| `/guides/check-assisted-living-license` | `CheckLicenseGuide` | yes | Profiles link to it and to the state's own record (`src/lib/stateLicense.ts`) |
 | `/guides/board-and-care-vs-assisted-living` | `BoardAndCareVsAssistedLivingGuide` | yes | |
 | `/resources/medi-cal-and-assisted-living` | `MediCalAndAssistedLivingGuide` | yes | |
 | `/about`, `/contact` | | yes | Contact has the main `InquiryForm` |

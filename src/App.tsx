@@ -18,6 +18,7 @@ import AssistedLiving from "./pages/AssistedLiving";
 import CityListing from "./pages/CityListing";
 import AssistedLivingVsMemoryCareGuide from "./pages/AssistedLivingVsMemoryCareGuide";
 import WhatIsAnRcfeGuide from "./pages/WhatIsAnRcfeGuide";
+import CheckLicenseGuide from "./pages/CheckLicenseGuide";
 import BoardAndCareVsAssistedLivingGuide from "./pages/BoardAndCareVsAssistedLivingGuide";
 import MediCalAndAssistedLivingGuide from "./pages/MediCalAndAssistedLivingGuide";
 import NotFound from "./pages/NotFound";
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="/guides" element={<Guides />} />
               <Route path="/guides/assisted-living-vs-memory-care" element={<AssistedLivingVsMemoryCareGuide />} />
               <Route path="/guides/what-is-an-rcfe" element={<WhatIsAnRcfeGuide />} />
+              <Route path="/guides/check-assisted-living-license" element={<CheckLicenseGuide />} />
               <Route path="/guides/board-and-care-vs-assisted-living" element={<BoardAndCareVsAssistedLivingGuide />} />
               <Route path="/resources/medi-cal-and-assisted-living" element={<MediCalAndAssistedLivingGuide />} />
               <Route path="/about" element={<About />} />

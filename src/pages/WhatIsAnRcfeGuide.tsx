@@ -184,7 +184,11 @@ const WhatIsAnRcfeGuide = () => (
       Every facility listed on Sacramento Assisted Living Directory shows the CDSS license
       number and status on its detail page so you can verify it without leaving the
       site, but it's still worth confirming directly with the state before signing a
-      residency agreement.
+      residency agreement. Our guide to{' '}
+      <Link to="/guides/check-assisted-living-license">
+        checking an assisted living license
+      </Link>{' '}
+      explains the search step by step and what citations and complaints mean.
     </p>
 
     <div className="guide-callout">

@@ -8,6 +8,7 @@ import { SITE_URL } from '../lib/constants';
 import { locations } from '../data/locations';
 import { boardAndCareCitiesByCounty } from '../lib/cityInventory';
 import { GUIDE_LINKS } from '../lib/guideLinks';
+import { STATE_LICENSE_SEARCH_URL } from '../lib/stateLicense';
 import { buildBreadcrumbSchema, buildPageListSchema } from '../lib/schema';
 
 /**
@@ -134,7 +135,7 @@ const BoardAndCareHomes = () => (
               licenses and inspects them. Each home&apos;s page here shows its license number and the
               status we last matched. Check it again on the{' '}
               <a
-                href="https://www.cdss.ca.gov/inforesources/community-care-licensing/facility-search"
+                href={STATE_LICENSE_SEARCH_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkClass}
