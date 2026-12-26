@@ -5,10 +5,19 @@ import type { Facility } from '../../types/facility';
 import { careTypeLabel } from '../../lib/careTypes';
 import { licenseBadge, licenseBadgeClasses } from '../../lib/licenseBadge';
 
-// Featured set — first six records from locations.ts. Real communities only;
-// no placeholders are ever invented. If/when an `is_partner` flag is set the
-// selection logic can move to `locations.filter(f => f.is_partner).slice(0, 6)`.
-const FEATURED: Facility[] = locations.slice(0, 6);
+// Chosen by hand. Homes on probation are left out (owner's decision, December
+// 2026), also if one of these goes on probation in a later roster refresh.
+const FEATURED_IDS = [
+  'abounding-peace-elder-care',
+  'abounding-peace-ii',
+  'abounding-peace-iii',
+  'golden-heritage',
+  'golden-heritage-senior-care-ii-sacramento',
+  'vita-bella-elderly-care-ii',
+];
+const FEATURED: Facility[] = FEATURED_IDS.flatMap(
+  (id) => locations.find((f) => f.id === id && f.license_status !== 'on_probation') ?? [],
+);
 
 const formatPrice = (n: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
@@ -118,7 +127,7 @@ const FeaturedCommunities = () => (
             id="featured-heading"
             className="mt-2 font-serif text-3xl md:text-4xl font-bold text-neutral-800"
           >
-            Sacramento communities families are touring this month
+            Sacramento communities to consider
           </h2>
         </div>
         <Link
