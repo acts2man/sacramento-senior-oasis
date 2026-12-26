@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { Mail, MapPin, Heart, Phone } from 'lucide-react';
 import { BRAND_NAME, DIRECTORY_PHONE, formatPhoneForDisplay, formatPhoneForTel } from '../lib/constants';
 import { topCitiesByInventory } from '../lib/cityInventory';
-import logoAsset from '@/assets/logo-footer.png.asset.json';
-const logo = logoAsset.url;
+import { GUIDE_LINKS } from '../lib/guideLinks';
+import logoMark from '../assets/logo-mark.webp';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -19,7 +19,15 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Column 1: About */}
           <div className="lg:col-span-1">
-            <img src={logo} alt={BRAND_NAME} className="h-auto max-h-28 w-auto max-w-full object-contain mb-3" />
+            {/* Decorative: the brand name follows as text. */}
+            <img
+              src={logoMark}
+              alt=""
+              width={224}
+              height={218}
+              loading="lazy"
+              className="h-20 w-auto bg-white rounded-xl p-2 mb-3"
+            />
             <h3 className="text-xl font-bold mb-4">{BRAND_NAME}</h3>
             <p className="text-white/80 mb-4">
               Helping Sacramento seniors and their families find the perfect assisted living communities tailored to their unique needs and preferences.
@@ -61,6 +69,14 @@ const Footer = () => {
               <li>
                 <Link to="/board-and-care-homes/sacramento" className="text-white/80 hover:text-white transition-colors">Board &amp; Care Homes</Link>
               </li>
+            </ul>
+            <h3 className="text-xl font-bold mt-8 mb-4">Family Guides</h3>
+            <ul className="space-y-2">
+              {GUIDE_LINKS.map(g => (
+                <li key={g.to}>
+                  <Link to={g.to} className="text-white/80 hover:text-white transition-colors">{g.title}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -110,7 +126,7 @@ const Footer = () => {
               )}
               <li className="flex items-center">
                 <Mail size={20} className="mr-2 flex-shrink-0" />
-                <a href="mailto:care@sacramentoelderlycare.com" className="text-white/80 hover:text-white transition-colors">care@sacramentoelderlycare.com</a>
+                <a href="mailto:care@sacramentoelderlycare.com" className="min-w-0 [overflow-wrap:anywhere] text-white/80 hover:text-white transition-colors">care@sacramentoelderlycare.com</a>
               </li>
             </ul>
           </div>
