@@ -29,18 +29,6 @@ interface LocationSEOOverride {
 // If a location is added there with no entry here, generateLocationSEO falls
 // back to a derived title/description.
 const customLocationSEO: Record<string, LocationSEOOverride> = {
-  'abounding-love-home-care': {
-    title: `Abounding Love - Assisted Living Care Home | ${BRAND_SUFFIX}`,
-    description: 'Abounding Love is a senior care home in Sacramento, CA at 27 Tristan Cir, offering a peaceful residential setting for older adults. Compare amenities, services, and pricing.'
-  },
-  'abounding-love-ii': {
-    title: `Abounding Love II - Assisted Living Senior Care Home | ${BRAND_SUFFIX}`,
-    description: 'Abounding Love II is a senior care home in Elk Grove, CA at 3801 Lake Terrace Dr, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
-  },
-  'abounding-love-iii': {
-    title: `Abounding Love III - Assisted Living Senior Care | ${BRAND_SUFFIX}`,
-    description: 'Abounding Love III is a senior care home in Sacramento, CA at 5105 Village Wood Drive, offering a family-like environment for older adults. Compare amenities, services, and pricing.'
-  },
   'abounding-peace-elder-care': {
     title: `Abounding Peace Elderly Care - Assisted Living | ${BRAND_SUFFIX}`,
     description: 'Abounding Peace Elderly Care is a senior care home in Sacramento, CA at 7124 Hayward Drive, offering well-maintained private rooms. Compare amenities, services, and pricing.'
@@ -73,14 +61,6 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
     title: `Golden Heritage Senior Care II | ${BRAND_SUFFIX}`,
     description: 'Golden Heritage Senior Care II is a senior care home in Sacramento, CA at 3612 Eastern Ave, offering daily activities and home-cooked meals. Compare amenities, services, and pricing.'
   },
-  'love-and-comfort-elderly-care': {
-    title: `Love and Comfort - Assisted Living Care Home | ${BRAND_SUFFIX}`,
-    description: 'Love and Comfort is a senior care home in Sacramento, CA at 6532 Rancho Grande Way, with experienced and compassionate caregivers. Compare amenities, services, and pricing.'
-  },
-  'love-and-comfort-ii': {
-    title: `Love and Comfort II - Assisted Living Elderly Care Home | ${BRAND_SUFFIX}`,
-    description: 'Love and Comfort II is a senior care home in Sacramento, CA at 320 Bowman Ave, supporting memory care and mobility needs. Compare amenities, services, and pricing.'
-  },
   'love-and-serenity-ii': {
     title: `Love And Serenity II - Assisted Living For The Elderly | ${BRAND_SUFFIX}`,
     description: 'Love And Serenity II is a senior care home in Sacramento, CA at 5942 Park Village St, with a holistic approach to senior wellness. Compare amenities, services, and pricing.'
@@ -88,16 +68,6 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
   // De-optimised for city-level Elk Grove queries on purpose. See the note on
   // CITY_ROLLUP_LINKS at the bottom of this file before changing any of these
   // three fields — the omissions are the point.
-  'love-and-serenity-iii-of-elk-grove': {
-    title: 'Love and Serenity of Elk Grove III — Licensed RCFE Care Home',
-    description: 'Love and Serenity of Elk Grove III is a licensed RCFE care home on Mazatlan Way — six residents, private and shared suites, home-style meals, and a secured outdoor space.',
-    keywords: 'love and serenity of elk grove iii, love and serenity elk grove, rcfe care home, board and care home, memory care, 95624',
-    appendBrand: false,
-  },
-  'love-and-serenity-of-elk-grove-ii': {
-    title: `Love and Serenity of Elk Grove II - Senior Care | ${BRAND_SUFFIX}`,
-    description: 'Love and Serenity of Elk Grove II is a senior care home in Elk Grove, CA at 9279 Orange Crest Ct, with well-maintained private rooms. Compare amenities, services, and pricing.'
-  },
   'sacramento-senior-living-iii-sacramento': {
     title: `Sacramento Senior Living III | ${BRAND_SUFFIX}`,
     description: 'Sacramento Senior Living III is a senior care home in Sacramento, CA at 8901 Sonoma Valley Way, offering a peaceful residential setting. Compare amenities, services, and pricing.'
@@ -191,13 +161,10 @@ export const generateLocationSEO = (location: Facility) => {
  * To de-optimise another community later, add an entry here AND a matching
  * customLocationSEO override. Do not do it to a page that is ranking well for
  * its own name.
+ *
+ * Empty since December 2026, when that home was removed because its licence closed.
  */
-export const CITY_ROLLUP_LINKS: Record<string, { label: string; to: string }> = {
-  'love-and-serenity-iii-of-elk-grove': {
-    label: 'Compare all assisted living communities in Elk Grove',
-    to: '/assisted-living/elk-grove',
-  },
-};
+export const CITY_ROLLUP_LINKS: Record<string, { label: string; to: string }> = {};
 
 export const generatePageSEO = (pageName: string, customDescription?: string) => {
   const titles = {

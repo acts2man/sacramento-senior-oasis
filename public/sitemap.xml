@@ -361,21 +361,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/abounding-love-home-care</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/abounding-love-ii</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/abounding-love-iii</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/abounding-peace-elder-care</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -416,27 +401,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://sacramentoelderlycare.com/love-and-comfort-elderly-care</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/love-and-comfort-ii</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://sacramentoelderlycare.com/love-and-serenity-ii</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/love-and-serenity-iii-of-elk-grove</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://sacramentoelderlycare.com/love-and-serenity-of-elk-grove-ii</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1992,6 +1957,11 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/gardens-at-laguna-springs-memory-care-the-elk-grove</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/golden-heritage-senior-care-iv-elk-grove</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4631,6 +4601,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://sacramentoelderlycare.com/golden-heritage-senior-care-iii-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://sacramentoelderlycare.com/golden-moments-care-home-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4642,6 +4617,16 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/golden-pond-retirement-community-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/golden-residence-senior-care-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/golden-residence-senior-care-ii-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4812,6 +4797,11 @@
   </url>
   <url>
     <loc>https://sacramentoelderlycare.com/loving-legacy-senior-care-sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/loving-legacy-senior-care-ii-sacramento</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
