@@ -547,7 +547,6 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.6184,
     lng: -121.4271,
     care_types: [
-      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
@@ -807,7 +806,6 @@ export const CURATED_FACILITIES: Facility[] = [
     lat: 38.4845,
     lng: -121.3297,
     care_types: [
-      "board_and_care",
       "assisted_living",
       "memory_care"
     ],
