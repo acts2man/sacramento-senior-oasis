@@ -108,6 +108,19 @@ const titleCaseName = (s) => {
   return out;
 };
 
+/**
+ * The name shown to families. "WOODLAKE, THE" becomes "The Woodlake" and small
+ * words go lower case. Page addresses are still built from titleCaseName, so
+ * changing this never changes a URL.
+ */
+export const displayName = (titled) =>
+  titled
+    .replace(/^(.*), The$/, 'The $1')
+    .replace(/(?<=\S )(And|At|By|For|In|Of|On|The|To)(?= \S)/g, (w) => w.toLowerCase())
+    .replace(/([-:] )(the)\b/g, (_, p) => `${p}The`)
+    .replace(/\bMc([a-z])/g, (_, c) => `Mc${c.toUpperCase()}`)
+    .replace(/\b(Vi|Vii|Viii|Ix)\b/g, (m) => m.toUpperCase());
+
 const CITY_TYPOS = {
   SACRAMNETO: { city: 'Sacramento' },
   'CIRTUS HEIGHTS': { city: 'Citrus Heights' },
@@ -820,10 +833,11 @@ function main() {
     }
     usedIds.add(id);
 
+    const name = displayName(rec.facilityName);
     const license_year = yearOf(rec.license_effective_date);
     const { description, description_short } = buildDescriptions({
       id,
-      name: rec.facilityName,
+      name,
       city: rec.city,
       county: rec.county,
       capacity: rec.capacity,
@@ -836,7 +850,7 @@ function main() {
 
     return {
       id,
-      name: rec.facilityName,
+      name,
       street_address: rec.streetAddress,
       city: rec.city,
       ...(rec.neighborhood ? { neighborhood: rec.neighborhood } : {}),

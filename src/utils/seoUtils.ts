@@ -4,6 +4,7 @@ import { careTypeLabel } from '../lib/careTypes';
 import { BRAND_NAME } from '../lib/constants';
 
 const BRAND_SUFFIX = BRAND_NAME;
+const MAX_TITLE = 65;
 
 interface LocationSEOOverride {
   title: string;
@@ -101,15 +102,23 @@ const customLocationSEO: Record<string, LocationSEOOverride> = {
 export const generateLocationSEO = (location: Facility) => {
   const customSEO = customLocationSEO[location.id];
 
-  const fallbackTitle = `${location.name} - Senior Living in ${location.city}, CA | ${BRAND_SUFFIX}`;
-  const priceFragment = Number.isFinite(location.price_range_low)
-    ? ` Starting around $${location.price_range_low!.toLocaleString()}/month.`
+  // People search for a home by name, so lead with it and say what this page
+  // adds. The brand is left off because it would push the title past 60 characters.
+  const place = location.name.toLowerCase().includes(location.city.toLowerCase())
+    ? location.name
+    : `${location.name}, ${location.city}`;
+  const longTitle = `${place}: Size & License Details`;
+  const fallbackTitle = longTitle.length <= MAX_TITLE ? longTitle : place;
+  const licensed = Number.isFinite(location.capacity)
+    ? `, is licensed for ${location.capacity} residents`
     : '';
-  const fallbackDescription = `${location.name} in ${location.city}, CA — compare amenities, services, and pricing.${priceFragment} Tour this senior community today.`;
+  const fallbackDescription =
+    `${location.name}, ${location.street_address}, ${location.city}${licensed}. ` +
+    'See its license status, how to check its state inspections, and similar homes nearby.';
 
   const title = customSEO?.title || fallbackTitle;
   const description = customSEO?.description || fallbackDescription;
-  const appendBrand = customSEO?.appendBrand ?? true;
+  const appendBrand = customSEO ? customSEO.appendBrand ?? true : false;
 
   const derivedKeywords = [
     location.name.toLowerCase(),

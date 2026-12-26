@@ -10,6 +10,7 @@ import ExploreMore from '../components/community/ExploreMore';
 import SEO from '../components/SEO';
 import JsonLd from '../components/JsonLd';
 import TypicalCareServices from '../components/community/TypicalCareServices';
+import HomeInContext from '../components/community/HomeInContext';
 import CostGuidance from '../components/community/CostGuidance';
 import DisclaimerAndClaim from '../components/community/DisclaimerAndClaim';
 import { getLocationById, getFeaturedLocations } from '../data/locations';
@@ -255,6 +256,7 @@ const LocationDetail = () => {
               <div className="bg-white rounded-lg shadow-md p-6 mb-6">
                 <h2 className="text-2xl font-bold text-senior-slate mb-4">About {location.name}</h2>
                 <p className="text-neutral-700 leading-relaxed">{location.description}</p>
+                <HomeInContext facility={location} />
 
                 {location.owner_extended_description && (
                   <div className="mt-4 p-4 border border-teal-200 bg-teal-50 rounded-lg">
@@ -281,17 +283,17 @@ const LocationDetail = () => {
                 </div>
               </div>
 
+              {/* License panel — CDSS / Community Care Licensing transparency */}
+              {location.license_number && (
+                <LicensePanel facility={location} />
+              )}
+
               {/* Care services — category-level RCFE baseline OR owner-verified */}
               <TypicalCareServices facility={location} />
 
               {/* Cost guidance — regional reference / qualitative / owner-verified.
                   NEVER a fabricated per-home price. */}
               <CostGuidance facility={location} />
-
-              {/* License panel — CDSS / Community Care Licensing transparency */}
-              {location.license_number && (
-                <LicensePanel facility={location} />
-              )}
 
               {/* Map — only when we have real geo for this facility */}
               {Number.isFinite(location.lat) && Number.isFinite(location.lng) && (
@@ -316,7 +318,7 @@ const LocationDetail = () => {
                   <h2 className="text-2xl font-bold text-senior-slate mb-4">Featured communities</h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {featuredLocations.map((featured) => (
-                      <LocationCard key={featured.id} location={featured} />
+                      <LocationCard key={featured.id} location={featured} showDescription={false} />
                     ))}
                   </div>
                 </div>
@@ -378,6 +380,7 @@ const LocationDetail = () => {
 const LicensePanel = ({ facility }: { facility: Facility }) => {
   const isProbation = facility.license_status === 'on_probation';
   const isCurrent = facility.license_status === 'current';
+
   const recordUrl = stateLicenseRecordUrl(facility.license_number);
 
   const dateLabel = facility.license_effective_date

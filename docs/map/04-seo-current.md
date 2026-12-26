@@ -86,8 +86,14 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
   new ones: `bella-villa` and `love-and-serenity-of-vintage-park`. `love-and-serenity-iii` was
   removed and returns a 404. The one Tracy home (outside the area) and its city pages were removed
   the same day; its licence is in `EXCLUDED_LICENSES` in the importer. See `public/_redirects`.
-- Items 1 (raw HTML is the same shell for every URL) and 2 (unknown URLs return 200) are still
-  true on the live site.
+- **Prerender is on** (Netlify extension, 2026-12-26, "Skip user-agents supporting JavaScript" off).
+  Google, Bing, Apple, AI and social crawlers get the finished page; visitors still get the app.
+  Check with a Googlebot user agent and look for the `x-prerendered` response header. This closes
+  item 1 for crawlers. Item 2 is partly open: unknown URLs still return 200, now with `noindex`.
+- Facility profiles do not show citation or complaint counts for the home, only a link to its state
+  record. Troy decided this on 2026-12-26; don't add counts without asking. Titles read
+  "Name, City: Size & License Details" unless `customLocationSEO` sets one. Shown names come from
+  `displayName` in the importer; URLs still come from the roster's spelling, so they do not move.
 
 ## 4. Internal linking today
 

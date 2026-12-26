@@ -8,9 +8,11 @@ interface LocationCardProps {
   location: Facility;
   featured?: boolean;
   layout?: 'card' | 'list';
+  /** Leave the description out where the same cards repeat on many pages. */
+  showDescription?: boolean;
 }
 
-const LocationCard = ({ location, featured = false, layout = 'card' }: LocationCardProps) => {
+const LocationCard = ({ location, featured = false, layout = 'card', showDescription = true }: LocationCardProps) => {
   const [isFavorited, setIsFavorited] = useState(false);
 
   const toggleFavorite = (e: React.MouseEvent) => {
@@ -144,7 +146,9 @@ const LocationCard = ({ location, featured = false, layout = 'card' }: LocationC
             <span className="text-sm">{location.city}, CA {location.zip}</span>
           </div>
 
-          <p className="text-neutral-600 line-clamp-2 leading-relaxed">{location.description}</p>
+          {showDescription && (
+            <p className="text-neutral-600 line-clamp-2 leading-relaxed">{location.description}</p>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {careLabels.map(label => (
