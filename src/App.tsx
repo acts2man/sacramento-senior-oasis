@@ -7,6 +7,8 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import Communities from "./pages/Communities";
+import BoardAndCareHomes from "./pages/BoardAndCareHomes";
+import Guides from "./pages/Guides";
 import Locations from "./pages/Locations";
 import LocationDetail from "./pages/LocationDetail";
 import About from "./pages/About";
@@ -64,8 +66,10 @@ const App = () => (
               <Route path="/assisted-living/:citySlug" element={<CityListing mode="assisted_living" />} />
               <Route path="/assisted-living/:citySlug/page/:page" element={<CityListing mode="assisted_living" />} />
               <Route path="/senior-living/:citySlug" element={<SeniorLivingRedirect />} />
+              <Route path="/board-and-care-homes" element={<BoardAndCareHomes />} />
               <Route path="/board-and-care-homes/:citySlug" element={<CityListing mode="board_and_care" />} />
               <Route path="/board-and-care-homes/:citySlug/page/:page" element={<CityListing mode="board_and_care" />} />
+              <Route path="/guides" element={<Guides />} />
               <Route path="/guides/assisted-living-vs-memory-care" element={<AssistedLivingVsMemoryCareGuide />} />
               <Route path="/guides/what-is-an-rcfe" element={<WhatIsAnRcfeGuide />} />
               <Route path="/guides/board-and-care-vs-assisted-living" element={<BoardAndCareVsAssistedLivingGuide />} />

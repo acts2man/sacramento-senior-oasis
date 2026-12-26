@@ -89,10 +89,16 @@ then SPA catch-all. No `www`/apex rule in the repo (handled by Netlify domain se
 
 - Global nav: Home, About, Assisted Living, Memory Care, Contact, a Communities dropdown
   (top cities by inventory + Sacramento board & care). The footer links the four family
-  guides and the top 10 cities on every page.
+  guides, their hub and the top 10 cities on every page.
 - Homepage links to featured communities, care types and cities. The assisted living and board &
   care cards open the **Sacramento** pages, so each phrase points at one URL.
 - `/communities` hub links every populated city.
+- `/board-and-care-homes` hub links every city with small homes. It targets the region; "in
+  Sacramento" belongs to `/board-and-care-homes/sacramento`. Menus and the footer link the hub.
+- `/guides` hub lists all four guides and is their breadcrumb parent, including the Medi-Cal page
+  under `/resources`.
+- Every home licensed for six or fewer is tagged board & care: by the importer for roster
+  records, and in `src/data/locations.ts` for curated ones.
 - City pages link to facilities (paged), the six closest cities that have listings of that type
   (`src/lib/nearbyCities.ts`), the other care-type variant, `/contact` and the four guides.
 - Guides link to each other and to 5–8 city pages.

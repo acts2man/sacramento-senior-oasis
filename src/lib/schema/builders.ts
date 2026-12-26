@@ -188,6 +188,23 @@ export const buildItemListSchema = (
   };
 };
 
+/** ItemList of pages on this site, for hub pages that list other pages. */
+export const buildPageListSchema = (
+  pages: BreadcrumbCrumb[],
+  pageUrl: string,
+): ItemListSchema => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  url: absoluteUrl(pageUrl),
+  numberOfItems: pages.length,
+  itemListElement: pages.map((page, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: page.name,
+    item: absoluteUrl(page.url),
+  })),
+});
+
 export const buildBreadcrumbSchema = (crumbs: BreadcrumbCrumb[]): BreadcrumbListSchema => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',

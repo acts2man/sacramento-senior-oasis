@@ -18,6 +18,8 @@ export const generateSitemap = () => {
     { url: 'communities', priority: '0.9', changefreq: 'weekly' },
     { url: 'locations', priority: '0.9', changefreq: 'weekly' },
     { url: 'assisted-living', priority: '0.8', changefreq: 'monthly' },
+    { url: 'board-and-care-homes', priority: '0.8', changefreq: 'weekly' },
+    { url: 'guides', priority: '0.7', changefreq: 'monthly' },
     { url: 'memory-care', priority: '0.8', changefreq: 'monthly' },
     { url: 'contact', priority: '0.7', changefreq: 'monthly' },
   ];

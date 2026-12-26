@@ -130,7 +130,7 @@ const Communities = () => {
               </li>
               <li>
                 <Link
-                  to="/board-and-care-homes/sacramento"
+                  to="/board-and-care-homes"
                   className="block h-full bg-sage-50 border border-teal-100 rounded-xl p-5 hover:border-teal-300 hover:shadow-md transition-all group"
                 >
                   <Building2 size={18} className="text-teal-700" aria-hidden="true" />

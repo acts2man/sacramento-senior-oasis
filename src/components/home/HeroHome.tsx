@@ -35,7 +35,7 @@ interface ChipLink {
 const QUICK_CHIPS: ChipLink[] = [
   { label: 'Assisted Living', href: '/assisted-living' },
   { label: 'Memory Care', href: '/memory-care' },
-  { label: 'Board & Care Homes', href: '/locations?care_type=board_and_care' },
+  { label: 'Board & Care Homes', href: '/board-and-care-homes' },
   // No listing data on Medi-Cal, pets or languages yet, so these chips used to
   // open the full unfiltered list. Medi-Cal now opens the guide that explains
   // how it works; add filter chips back once the listings carry that data.

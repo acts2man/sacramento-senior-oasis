@@ -26,6 +26,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://sacramentoelderlycare.com/board-and-care-homes</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sacramentoelderlycare.com/guides</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://sacramentoelderlycare.com/memory-care</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
