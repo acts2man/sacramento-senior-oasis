@@ -8,3 +8,9 @@ verify_jwt = false
 
 [functions.holly-intake]
 verify_jwt = false
+
+[functions.lead-next-step]
+verify_jwt = false
+
+[functions.lead-followups]
+verify_jwt = false

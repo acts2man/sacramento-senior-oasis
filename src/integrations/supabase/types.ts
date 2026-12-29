@@ -14,6 +14,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      lead_followups: {
+        Row: {
+          assessment: Json | null
+          assessment_at: string | null
+          booking_changes: number
+          call_at: string | null
+          call_booked_at: string | null
+          created_at: string
+          final_sent_at: string | null
+          lead_id: string
+          next_day_sent_at: string | null
+          stop_reason: string | null
+          stopped_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment?: Json | null
+          assessment_at?: string | null
+          booking_changes?: number
+          call_at?: string | null
+          call_booked_at?: string | null
+          created_at?: string
+          final_sent_at?: string | null
+          lead_id: string
+          next_day_sent_at?: string | null
+          stop_reason?: string | null
+          stopped_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assessment?: Json | null
+          assessment_at?: string | null
+          booking_changes?: number
+          call_at?: string | null
+          call_booked_at?: string | null
+          created_at?: string
+          final_sent_at?: string | null
+          lead_id?: string
+          next_day_sent_at?: string | null
+          stop_reason?: string | null
+          stopped_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           assigned_to: string | null
