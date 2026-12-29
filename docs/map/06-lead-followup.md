@@ -15,6 +15,12 @@ The website and admin import the questions and time formatting from there too.
 Family-facing copy says "a senior advisor". Never use Troy's name in it (Troy,
 2026-12-26).
 
+## Status
+
+Troy approved the launch on 2026-12-29: call booking and the new confirmation email are
+on, Monday to Friday, 9 to 5 Pacific. The next-day and day-four emails are **off** until
+there is a mailing address (step 5 below; `lead-followups` is not deployed yet).
+
 ## Data
 
 - `lead_followups`: one row per lead (call time, answers, emails sent, why it stopped).
@@ -44,14 +50,15 @@ email (CAN-SPAM) require a valid postal address.
 Order matters: emails must not link to a page that isn't live.
 
 1. Apply `20261226060000_lead_followups.sql`. Sends nothing.
-2. Deploy `lead-next-step` and `lead-followups` (`verify_jwt = false`).
+2. Deploy `lead-next-step` (`verify_jwt = false`).
 3. Merge, and wait for Netlify to publish.
 4. Set hours and turn on booking, then deploy `notify-lead`:
    ```sql
    UPDATE public.directory_call_settings SET booking_enabled = true,
      weekly_hours = '{"mon": [["09:00","17:00"]], "tue": [["09:00","17:00"]], "wed": [["09:00","17:00"]], "thu": [["09:00","17:00"]], "fri": [["09:00","17:00"]]}';
    ```
-5. Apply `20261226061000_lead_followups_cron.sql`, then set `mailing_address` and
+5. Deploy `lead-followups` (`verify_jwt = false`), apply
+   `20261226061000_lead_followups_cron.sql`, then set `mailing_address` and
    `followups_enabled = true`.
 
 Only leads sent after step 4 get follow-ups; older leads have no `lead_followups` row.
